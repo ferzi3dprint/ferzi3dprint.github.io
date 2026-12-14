@@ -45,6 +45,9 @@
     else ("requestIdleCallback" in window ? requestIdleCallback(go, { timeout: 600 }) : setTimeout(go, 200));
   }
 
+  // ---------- nyomtatási kalkulátor ----------
+  if ($("#calc")) import("./print3d.min.js").then((m) => m.initPrint(JSON.parse($("#pricing").textContent)));
+
   // ---------- galéria: szűrés + nagyítás ----------
   const gal = $("#gal");
   if (gal) {
