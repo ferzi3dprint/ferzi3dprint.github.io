@@ -476,3 +476,12 @@ input[type=range]{width:100%;accent-color:#F4F4F1}
 
 .mat-tools .chips{flex-wrap:wrap;overflow:visible}
 .cs-stats{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+
+/* szolgáltatások: eszköz-csempék */
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+.tool{position:relative;display:block;padding:26px 26px 24px;border-radius:var(--r);border:1px solid var(--line2);background:linear-gradient(160deg,#1c1c1f,#0f0f11);transition:border-color .25s,transform .4s var(--ease)}
+.tool:hover{border-color:var(--ink2);transform:translateY(-3px)}
+.tool h3{font:700 24px/1.15 var(--display);margin:10px 0 8px}
+.tool p{color:var(--ink2);margin:0;font-size:15px;max-width:90%}
+.tool .go{position:absolute;right:22px;top:24px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg)}
+@media (max-width:860px){.tools{grid-template-columns:1fr}.intro{max-width:300px}}
