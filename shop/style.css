@@ -163,7 +163,7 @@ section.sec{padding:clamp(80px,12vw,150px) 0}
 
 /* lábléc */
 footer{border-top:1px solid var(--line);padding:70px 0 40px;margin-top:80px;color:var(--ink2);font-size:14px}
-footer .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:30px}
+footer .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr 1fr;gap:30px}
 footer h4{color:var(--ink);font:700 13px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;margin:0 0 16px}
 footer a:hover{color:var(--lime)}
 footer ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
@@ -485,3 +485,18 @@ input[type=range]{width:100%;accent-color:#F4F4F1}
 .tool p{color:var(--ink2);margin:0;font-size:15px;max-width:90%}
 .tool .go{position:absolute;right:22px;top:24px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg)}
 @media (max-width:860px){.tools{grid-template-columns:1fr}.intro{max-width:300px}}
+
+/* ---------- SEO-oldalak ---------- */
+.crumbs{font-size:13px;color:var(--ink3);margin-bottom:18px}.crumbs a{color:var(--ink2)}.crumbs a:hover{color:var(--ink)}
+.ph-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px!important}
+.lp-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.lp-sec{border:1px solid var(--line);border-radius:var(--r);padding:28px;background:var(--card)}
+.lp-sec h2{font:700 24px/1.2 var(--display);margin:0 0 14px}
+.ticks{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.ticks li{padding-left:28px;position:relative;color:var(--ink2)}
+.ticks li::before{content:"";position:absolute;left:0;top:.5em;width:14px;height:8px;border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(-45deg)}
+.rel{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rel a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 20px;border:1px solid var(--line2);border-radius:14px;font-weight:700;transition:border-color .2s}
+.rel a:hover{border-color:var(--ink2)}
+.guide h2{margin-top:36px}.guide p{font-size:17px;line-height:1.7}
+@media (max-width:860px){.lp-grid,.rel{grid-template-columns:1fr}}
