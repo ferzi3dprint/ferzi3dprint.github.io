@@ -77,7 +77,12 @@ def lockup(color, accent, cuts=True):
 def icon(bg=INK, face=PAPER, accent=LIME):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -16 132 132"><rect x="-16" y="-16" width="132" height="132" rx="30" fill="{bg}"/>{mark(face, accent)}</svg>'
 
-open("logo-dark.svg", "w").write(lockup(PAPER, LIME))
-open("logo-light.svg", "w").write(lockup(INK, "#A6E000"))
-open("mark.svg", "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">{mark(PAPER, LIME)}</svg>')
-open("icon.svg", "w").write(icon())
+# fekete-fehér arculat: fehér tető („aktuális réteg”), szürke rétegcsíkok
+GREY = "#9C9C96"
+def lockup_bw(word_color, face, top, tag_bg):
+    svg = lockup(word_color, tag_bg)
+    return svg.replace(mark(word_color, tag_bg), mark(face, top))
+open("logo-dark.svg", "w").write(lockup_bw(PAPER, GREY, "#FFFFFF", "#FFFFFF"))
+open("logo-light.svg", "w").write(lockup_bw(INK, "#6A6A65", INK, INK).replace(f'fill="{INK}">' + THREE_D, f'fill="#FFFFFF">' + THREE_D))
+open("mark.svg", "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">{mark(GREY, "#FFFFFF")}</svg>')
+open("icon.svg", "w").write(icon(INK, GREY, "#FFFFFF"))

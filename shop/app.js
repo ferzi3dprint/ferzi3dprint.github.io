@@ -26,56 +26,39 @@
   }), { threshold: .4 });
   $$("[data-count]").forEach((el) => cio.observe(el));
 
-  // ---------- hős: rétegről rétegre épülő, csavart váza (görgetésre is épül) ----------
-  const cv = $("#printer");
-  if (cv) {
-    const ctx = cv.getContext("2d");
-    let W, H, dpr, auto = 0, target = .78, shown = 0, raf;
-    const LAYERS = 120, SIDES = 7;
-    const size = () => { dpr = Math.min(devicePixelRatio || 1, 2); const r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); draw(); };
-    const radius = (k) => .62 + .22 * Math.sin(k * Math.PI * 1.15 + .3) + .1 * Math.sin(k * Math.PI * 3.2);
-    function draw() {
-      ctx.clearRect(0, 0, W, H);
-      const cx = W / 2, base = H * .8, h = H * .66, R = Math.min(W, H) * .33, tilt = .32;
-      const n = Math.max(1, Math.floor(shown * LAYERS));
-      // tárgyasztal
-      ctx.beginPath(); ctx.ellipse(cx, base + 8, R * 1.35, R * 1.35 * tilt, 0, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(255,255,255,.035)"; ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,.08)"; ctx.stroke();
-      const t = performance.now() / 1000;
-      for (let i = 0; i < n; i++) {
-        const k = i / LAYERS, y = base - k * h, r = R * radius(k), rot = k * 2.1 + .2;
-        ctx.beginPath();
-        for (let s = 0; s <= SIDES * 6; s++) {
-          const a = rot + (s / (SIDES * 6)) * Math.PI * 2;
-          const wob = 1 + .045 * Math.cos(a * SIDES - rot * 3);   // csavart, bordázott fal
-          const x = cx + Math.cos(a) * r * wob, yy = y + Math.sin(a) * r * wob * tilt;
-          s ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy);
-        }
-        const top = i === n - 1, near = (n - i) / 14;
-        ctx.strokeStyle = top ? "#C6FF3D" : near < 1 ? `rgba(198,255,61,${.15 + (1 - near) * .5})` : `rgba(244,244,241,${.1 + .32 * (i / n)})`;
-        ctx.lineWidth = top ? 2.2 : 1.1; ctx.stroke();
-      }
-      // fúvóka az aktuális rétegen
-      if (shown < .999) {
-        const k = n / LAYERS, y = base - k * h, r = R * radius(k), a = t * 3.2;
-        const x = cx + Math.cos(a) * r, yy = y + Math.sin(a) * r * tilt;
-        ctx.strokeStyle = "rgba(244,244,241,.5)"; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(x, yy - 14); ctx.lineTo(x, 0); ctx.stroke();
-        ctx.fillStyle = "#F4F4F1"; ctx.beginPath(); ctx.moveTo(x - 9, yy - 26); ctx.lineTo(x + 9, yy - 26); ctx.lineTo(x + 3, yy - 9); ctx.lineTo(x - 3, yy - 9); ctx.fill();
-        const g = ctx.createRadialGradient(x, yy, 0, x, yy, 26); g.addColorStop(0, "rgba(198,255,61,.55)"); g.addColorStop(1, "rgba(198,255,61,0)");
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, yy, 26, 0, Math.PI * 2); ctx.fill();
-      }
-    }
-    const loop = () => {
-      auto = Math.min(target, auto + (reduce ? 1 : .0045));
-      const sc = Math.min(1, scrollY / (innerHeight * .7));
-      const goal = Math.min(1, auto + sc * (1 - target));
-      shown += (goal - shown) * .12;
-      draw();
-      raf = requestAnimationFrame(loop);
+  // ---------- 3D nyitórész: görgetésre összeálló hajtómű ----------
+  const h3 = $("#h3d");
+  if (h3) {
+    let prog = 0;
+    const bar = $(".bar", h3), ph = $$(".phase span", h3);
+    const upd = () => {
+      const r = h3.getBoundingClientRect();
+      prog = reduce ? 1 : Math.min(1, Math.max(0, -r.top / Math.max(1, h3.offsetHeight - innerHeight)));
+      bar.style.width = (prog * 100) + "%";
+      let on = 0; ph.forEach((s, i) => { if (prog >= +s.dataset.from) on = i; });
+      ph.forEach((s, i) => s.classList.toggle("on", i === on));
     };
-    const vis = new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); if (e.isIntersecting) loop(); });
-    addEventListener("resize", size); size(); vis.observe(cv);
+    addEventListener("scroll", upd, { passive: true }); upd();
+    const gl = (() => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; } })();
+    const go = () => import("./hero3d.min.js").then((m) => m.startHero($("#gear"), () => prog)).catch(() => h3.classList.add("nogl"));
+    if (!gl) h3.classList.add("nogl");
+    else ("requestIdleCallback" in window ? requestIdleCallback(go, { timeout: 600 }) : setTimeout(go, 200));
+  }
+
+  // ---------- galéria: szűrés + nagyítás ----------
+  const gal = $("#gal");
+  if (gal) {
+    const figs = $$("figure", gal), chipsG = $$(".gal-tools .chip"), lb = $("#lb"), lbImg = $("img", lb);
+    let list = figs, cur = 0;
+    const filt = (g) => { figs.forEach((f) => f.hidden = g !== "all" && f.dataset.g !== g); chipsG.forEach((c) => c.setAttribute("aria-pressed", c.dataset.g === g)); list = figs.filter((f) => !f.hidden); };
+    chipsG.forEach((c) => c.addEventListener("click", () => filt(c.dataset.g)));
+    const g0 = new URLSearchParams(location.search).get("g"); if (g0) filt(g0);
+    const show = (i) => { cur = (i + list.length) % list.length; lbImg.src = list[cur].dataset.full; };
+    figs.forEach((f) => f.addEventListener("click", () => { show(list.indexOf(f)); lb.classList.add("open"); }));
+    $(".x", lb).addEventListener("click", () => lb.classList.remove("open"));
+    $(".nx", lb).addEventListener("click", () => show(cur + 1)); $(".pv", lb).addEventListener("click", () => show(cur - 1));
+    lb.addEventListener("click", (e) => { if (e.target === lb) lb.classList.remove("open"); });
+    addEventListener("keydown", (e) => { if (!lb.classList.contains("open")) return; if (e.key === "Escape") lb.classList.remove("open"); if (e.key === "ArrowRight") show(cur + 1); if (e.key === "ArrowLeft") show(cur - 1); });
   }
 
   // ---------- kiemelt termékek: vízszintes görgetés ----------
@@ -123,23 +106,23 @@
   }));
 
   // ---------- ajánlatkérő űrlap ----------
-  const form = $("#quote");
-  if (form) {
+  $$("form[data-netlify]").forEach((form) => {
     const p = new URLSearchParams(location.search);
-    if (p.get("termek")) { form.elements.subject.value = "nyomtatas"; form.elements.product.value = p.get("termek"); }
-    if (p.get("t")) form.elements.subject.value = p.get("t");
+    if (p.get("t") && form.elements.subject) form.elements.subject.value = p.get("t");
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const ok = $("#quote-ok"), btn = form.querySelector("button[type=submit]");
+      const ok = $(".ok-msg", form), btn = form.querySelector("button[type=submit]");
       if (!/netlify\.app$|ferzi/i.test(location.hostname) || /github\.io$/.test(location.hostname)) {
         ok.hidden = false; ok.textContent = "Előnézet: itt az űrlap még nem küld. Élesben (Netlify) azonnal megérkezik hozzánk."; return;
       }
       btn.disabled = true;
       try {
-        await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(new FormData(form)).toString() });
+        const fd = new FormData(form), hasFile = [...form.querySelectorAll("input[type=file]")].some((i) => i.files.length);
+        const r = await fetch("/", hasFile ? { method: "POST", body: fd } : { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(fd).toString() });
+        if (!r.ok) throw new Error(r.status);
         form.reset(); ok.hidden = false; ok.textContent = "Köszönjük! Megkaptuk az üzeneted, hamarosan jelentkezünk.";
       } catch (err) { ok.hidden = false; ok.textContent = "Hoppá, nem sikerült elküldeni. Kérjük, próbáld újra."; }
       btn.disabled = false;
     });
-  }
+  });
 })();
