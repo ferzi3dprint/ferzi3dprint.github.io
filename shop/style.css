@@ -500,3 +500,8 @@ input[type=range]{width:100%;accent-color:#F4F4F1}
 .rel a:hover{border-color:var(--ink2)}
 .guide h2{margin-top:36px}.guide p{font-size:17px;line-height:1.7}
 @media (max-width:860px){.lp-grid,.rel{grid-template-columns:1fr}}
+
+.notice{position:relative;z-index:5;margin-top:72px;background:#F4F4F1;color:#0B0B0C;font-size:14px;line-height:1.45;padding:10px 0}
+.notice + main .page-head{padding-top:70px}
+body[data-page="home"] .notice{position:fixed;left:0;right:0;top:0;margin-top:72px;z-index:40}
+@media (max-width:640px){.notice{font-size:12.5px;padding:7px 0}.notice .nm{display:none}}
