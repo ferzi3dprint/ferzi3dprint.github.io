@@ -420,3 +420,59 @@ input[type=range]{width:100%;accent-color:#F4F4F1}
 .yt.on .yt-p{display:none}
 .yt figcaption{margin-top:10px;font-size:14px;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media (max-width:640px){.yt-rail{grid-auto-columns:68vw}.yt-nav .yt-prev,.yt-nav .yt-next{display:none}}
+/* ---------- anyagválasztó ---------- */
+.mat-tools{display:grid;gap:12px;margin-bottom:10px}
+.chips.small .chip{font-size:13px;padding:8px 14px}
+.mat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-top:14px}
+.mat{border:1px solid var(--line);border-radius:var(--r);padding:24px;background:var(--card);display:flex;flex-direction:column;gap:16px}
+.mat[hidden]{display:none}
+.mat header h3{font:700 26px/1.1 var(--display);margin:8px 0 6px}
+.mat .tag{font-size:11px;letter-spacing:.14em;font-weight:700;color:var(--ink3);border:1px solid var(--line2);border-radius:99px;padding:4px 10px}
+.mbars{display:grid;gap:7px}
+.mb{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:10px;font-size:13px;color:var(--ink2)}
+.mb i{height:6px;border-radius:9px;background:linear-gradient(90deg,var(--ink) calc(var(--v)*20%),rgba(255,255,255,.08) 0)}
+.mat dl{margin:0;font-size:14px}.mat dt{font-weight:700;margin-top:6px}.mat dd{margin:2px 0 0;color:var(--ink2)}
+.mat footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--ink2);border-top:1px solid var(--line);padding-top:12px}
+.mat-go{align-self:flex-start;margin-top:auto}
+.mtab-w{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r)}
+.mtab{border-collapse:collapse;width:100%;min-width:900px;font-size:13px}
+.mtab th,.mtab td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:center}
+.mtab th:first-child{text-align:left;position:sticky;left:0;background:var(--bg)}
+.mtab thead th{color:var(--ink2);font-weight:700;vertical-align:bottom}
+.dot{display:inline-block;width:46px;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--ink) calc(var(--v)*20%),rgba(255,255,255,.1) 0)}
+/* ---------- projektek (esettanulmányok) ---------- */
+.cs-list{display:grid;gap:110px;padding:40px 0 60px}
+.cs{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:start}
+.cs:nth-child(even) .cs-media{order:2}
+.cs-media{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;position:sticky;top:96px}
+.cs-media figure{margin:0;border-radius:14px;overflow:hidden;aspect-ratio:1;background:#141416}
+.cs-media figure:first-child{grid-column:1/-1;aspect-ratio:4/3}
+.cs-media img{width:100%;height:100%;object-fit:cover}
+.cs-body h2{font:700 clamp(30px,3.6vw,50px)/1.05 var(--display);margin:12px 0 12px}
+.cs-body .lead{font-size:19px;color:var(--ink2);margin:0 0 26px}
+.cs-body h3{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);margin:24px 0 6px}
+.cs-body p{color:var(--ink2)}
+.cs-tech{list-style:none;padding:0;margin:22px 0;display:flex;flex-wrap:wrap;gap:8px}
+.cs-tech li{padding:8px 14px;border:1px solid var(--line2);border-radius:99px;font-size:13px;font-weight:600}
+.cs-stats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:var(--r);margin:20px 0}
+.cs-stats div{padding:16px 18px}.cs-stats div+div{border-left:1px solid var(--line)}
+.cs-stats b{display:block;font:700 26px/1 var(--display)}.cs-stats span{font-size:12px;color:var(--ink3)}
+.cs-links{display:flex;gap:10px;flex-wrap:wrap}
+@media (max-width:900px){.cs{grid-template-columns:1fr;gap:26px}.cs:nth-child(even) .cs-media{order:0}.cs-media{position:static}}
+/* ---------- vállalások ---------- */
+.promise{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.promise>div{border:1px solid var(--line);border-radius:var(--r);padding:26px;background:var(--card)}
+.promise b{font:700 38px/1 var(--display);display:block;margin-bottom:16px}
+.promise h3{font-size:18px;margin:0 0 8px}.promise p{color:var(--ink2);margin:0;font-size:15px}
+@media (max-width:900px){.promise{grid-template-columns:1fr 1fr}}@media (max-width:520px){.promise{grid-template-columns:1fr}}
+/* ---------- rendeléskövetés ---------- */
+.trk{max-width:720px}
+.trk-out{max-width:720px;margin-top:30px}
+.trk-steps{list-style:none;padding:0;margin:0 0 16px;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;counter-reset:s}
+.trk-steps li{counter-increment:s;font-size:12px;color:var(--ink3);border-top:3px solid var(--line2);padding-top:10px}
+.trk-steps li::before{content:counter(s) ". "}
+.trk-steps li.done{color:var(--ink2);border-color:var(--ink2)}.trk-steps li.now{color:var(--ink);border-color:var(--ink);font-weight:700}
+@media (max-width:640px){.trk-steps{grid-template-columns:1fr 1fr 1fr}}
+
+.mat-tools .chips{flex-wrap:wrap;overflow:visible}
+.cs-stats{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
