@@ -108,24 +108,32 @@
     $$(".thumbs button").forEach((x) => x.setAttribute("aria-current", x === b));
   }));
 
-  // ---------- ajánlatkérő űrlap ----------
+  // ---------- űrlapok → Google Apps Script (táblázat + e-mail) ----------
+  const ENDPOINT = document.documentElement.dataset.endpoint || "";
+  const b64 = (file) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(file); });
   $$("form[data-netlify]").forEach((form) => {
     const p = new URLSearchParams(location.search);
     if (p.get("t") && form.elements.subject) form.elements.subject.value = p.get("t");
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const ok = $(".ok-msg", form), btn = form.querySelector("button[type=submit]");
-      if (!/netlify\.app$|ferzi/i.test(location.hostname) || /github\.io$/.test(location.hostname)) {
-        ok.hidden = false; ok.textContent = "Előnézet: itt az űrlap még nem küld. Élesben (Netlify) azonnal megérkezik hozzánk."; return;
-      }
-      btn.disabled = true;
+      const say = (t) => { ok.hidden = false; ok.textContent = t; ok.scrollIntoView({ block: "nearest", behavior: "smooth" }); };
+      if (!ENDPOINT || /github\.io$/.test(location.hostname)) return say("Előnézet: itt az űrlap még nem küld. Élesben azonnal megérkezik hozzánk.");
+      btn.disabled = true; const label = btn.innerHTML; btn.textContent = "Küldés…";
       try {
-        const fd = new FormData(form), hasFile = [...form.querySelectorAll("input[type=file]")].some((i) => i.files.length);
-        const r = await fetch("/", hasFile ? { method: "POST", body: fd } : { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(fd).toString() });
-        if (!r.ok) throw new Error(r.status);
-        form.reset(); ok.hidden = false; ok.textContent = "Köszönjük! Megkaptuk az üzeneted, hamarosan jelentkezünk.";
-      } catch (err) { ok.hidden = false; ok.textContent = "Hoppá, nem sikerült elküldeni. Kérjük, próbáld újra."; }
-      btn.disabled = false;
+        const fields = {}, fd = new FormData(form);
+        for (const [k, v] of fd) if (!(v instanceof File)) fields[k] = v;
+        form.querySelectorAll("input[type=checkbox]").forEach((c) => { fields[c.name] = c.checked; });
+        const fi = form.querySelector("input[type=file]"), f = fi && fi.files[0];
+        if (f && f.size > 40 * 1048576) throw new Error("A fájl nagyobb 40 MB-nál – kérjük, tömörítsd, vagy írd meg, és küldünk feltöltő linket.");
+        const payload = { form: form.getAttribute("name"), fields, meta: ($("#calc") || {})._meta || {}, page: location.pathname,
+          file: f ? { name: f.name, mime: f.type || "application/octet-stream", data: await b64(f) } : null };
+        const r = await fetch(ENDPOINT, { method: "POST", body: JSON.stringify(payload) });
+        const j = await r.json();
+        if (!j.ok) throw new Error(j.error === "email" ? "Kérjük, ellenőrizd az e-mail címet." : "");
+        form.reset(); say(`Köszönjük! Megkaptuk (azonosító: ${j.id}). Visszaigazolást küldtünk e-mailben, és hamarosan jelentkezünk.`);
+      } catch (err) { say(err.message || "Hoppá, nem sikerült elküldeni. Kérjük, próbáld újra, vagy írj nekünk e-mailt."); }
+      btn.disabled = false; btn.innerHTML = label;
     });
   });
 })();
