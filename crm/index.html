@@ -2,7 +2,9 @@
 <html lang="hu">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#14181a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -73,6 +75,14 @@ dialog::backdrop{background:rgba(0,0,0,.4)}dialog .in{padding:18px}dialog .acts{
   .bottom{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:50}
   .bottom a{flex:1;text-align:center;font-size:11px;color:var(--ink2);text-decoration:none;padding:4px 0;cursor:pointer}.bottom a b{display:block;font-size:19px;font-weight:400}
   .bottom a.on{color:var(--acc)}
+  /* mobil: ne csússzon oldalra, ne nagyítson, teljes kijelző */
+  html,body{overflow-x:hidden;max-width:100%;overscroll-behavior:none;-webkit-text-size-adjust:100%;touch-action:pan-y}
+  .app,.app>*{min-width:0;max-width:100vw}
+  input,select,textarea{font-size:16px}
+  .card,.tw{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs a{white-space:nowrap}
+  .bottom{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  body{padding-top:env(safe-area-inset-top)}
 }
 </style>
 </head>
@@ -414,7 +424,27 @@ function vBeallitas() {
     <h3 style="margin-top:18px">Árfolyam az összesítéshez</h3><div class="row"><label class="small">EUR <input id="rEUR" type="number" value="${RATE.EUR}" style="width:110px"></label><label class="small">USD <input id="rUSD" type="number" value="${RATE.USD}" style="width:110px"></label><button class="btn sm" id="rSave">Mentés</button></div>
     <h3 style="margin-top:18px">Telefonra</h3><p class="small muted">iPhone: Safari → Megosztás → „Főképernyőhöz adás”. Android: Chrome menü → „Alkalmazás telepítése”. Így appként nyílik.</p>
     <h3 style="margin-top:18px">Értesítések</h3><p class="small muted">Reggel 7-kor napi összefoglaló Telegramon és e-mailben; az események „Emlékeztető” perceinél külön Telegram-jelzés; a Google-naptár is emlékeztet.</p>
-    <button class="btn" id="sTest">Próba-értesítés küldése</button></div>`;
+    <button class="btn" id="sTest">Próba-értesítés küldése</button>
+    <h3 style="margin-top:18px">Csomag betöltése (Claude-tól)</h3><p class="small muted">Illeszd be a Claude által adott csomagot (JSON), és nyomd meg a Betöltés gombot. Ami már bent van (azonos feladat / azonos napú esemény), azt kihagyja.</p>
+    <textarea id="iTxt" rows="6" style="width:100%;font-family:monospace;font-size:12px" placeholder='{"Feladatok":[...],"Naptár":[...]}'></textarea>
+    <div class="row"><button class="btn pri" id="iGo">Betöltés</button><span class="small muted" id="iMsg"></span></div></div>`;
+}
+async function importPack(txt) {
+  let P; try { P = JSON.parse(txt.trim().replace(/^```(json)?|```$/g, "")); } catch (e) { return toast("Nem érvényes csomag (JSON hiba)"); }
+  const key = { "Feladatok": (r) => (r["Vállalkozás"] || "") + "|" + String(r["Feladat"] || "").trim().toLowerCase(),
+                "Naptár": (r) => String(r["Dátum"] || "").slice(0, 10) + "|" + String(r["Cím"] || "").trim().toLowerCase(),
+                "Jegyzetek": (r) => (r["Vállalkozás"] || "") + "|" + String(r["Szöveg"] || "").trim().toLowerCase(),
+                "Ismétlődő": (r) => (r["Vállalkozás"] || "") + "|" + String(r["Megnevezés"] || "").trim().toLowerCase(),
+                "Vállalkozások": (r) => String(r.ID || "") };
+  const jobs = [];
+  Object.keys(P).forEach((sheet) => { if (!key[sheet] || !Array.isArray(P[sheet])) return;
+    const have = new Set((D[sheet] || []).map(key[sheet]));
+    P[sheet].forEach((r) => { const k = key[sheet](r); if (have.has(k)) return; have.add(k); jobs.push([sheet, r]); }); });
+  if (!jobs.length) return toast("Minden tétel már bent van");
+  const m = $("#iMsg"); let ok = 0, bad = 0; $("#iGo").disabled = true;
+  for (const [sheet, row] of jobs) { m.textContent = `Betöltés… ${ok + bad + 1}/${jobs.length}`;
+    try { await apiPost({ action: "add", sheet, row }); ok++; } catch (e) { bad++; } }
+  $("#iGo").disabled = false; await reload(`Betöltve: ${ok} tétel${bad ? ", hiba: " + bad : ""}`);
 }
 function afterBeallitas() {
   $("#sRe").onclick = () => reload("Frissítve");
@@ -422,6 +452,7 @@ function afterBeallitas() {
   $("#sTheme").onclick = () => { const c = document.documentElement.getAttribute("data-theme"), n = c === "dark" ? "light" : c === "light" ? "" : "dark"; if (n) document.documentElement.setAttribute("data-theme", n); else document.documentElement.removeAttribute("data-theme"); store.set("crm_theme", n); };
   $("#rSave").onclick = () => { RATE.EUR = +$("#rEUR").value || RATE.EUR; RATE.USD = +$("#rUSD").value || RATE.USD; store.set("crm_rate", JSON.stringify({ EUR: RATE.EUR, USD: RATE.USD })); toast("Mentve"); render(); };
   $("#sTest").onclick = () => act({ action: "notify", text: "🔔 Próba-értesítés a Házi CRM-ből." }, "Elküldve");
+  $("#iGo").onclick = () => importPack($("#iTxt").value);
 }
 function vMenu() {
   return `<h1>Menü</h1><div class="grid g3">${NAV.map(([k, i, t]) => `<div class="card" data-go="${k}" style="cursor:pointer">${i} <b>${t}</b></div>`).join("")}</div>
