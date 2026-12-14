@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#14181a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Házi CRM">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Házi CRM</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f5f6f4;--surface:#fff;--s2:#eef0ec;--ink:#151a17;--ink2:#4c5650;--muted:#87908a;--line:#e1e4df;--acc:#2f6b4f;--acc-ink:#fff;
+  --good:#1f8a4c;--bad:#c2412d;--warn:#b7791f;--r:14px;--shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1211;--surface:#171b19;--s2:#20262300;--s2:#202623;--ink:#eef2ef;--ink2:#b7c0ba;--muted:#7e8882;--line:#2a312d;--acc:#7cc49c;--acc-ink:#0f1211;--shadow:none}}
+:root[data-theme=dark]{--bg:#0f1211;--surface:#171b19;--s2:#202623;--ink:#eef2ef;--ink2:#b7c0ba;--muted:#7e8882;--line:#2a312d;--acc:#7cc49c;--acc-ink:#0f1211;--shadow:none}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--acc)}button,input,select,textarea{font:inherit;color:inherit}
+.hidden{display:none!important}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+nav.side{background:var(--surface);border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;margin:0 8px 18px}
+.brand i{width:28px;height:28px;border-radius:8px;background:var(--acc);display:inline-block}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:var(--ink2);text-decoration:none;cursor:pointer}
+.nav a.on,.nav a:hover{background:var(--s2);color:var(--ink)}
+.nav .sec{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:16px 10px 6px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+main{padding:22px clamp(14px,3vw,34px) 90px;min-width:0}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:26px 0 10px}h3{font-size:15px;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 18px}
+.grid{display:grid;gap:12px}.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);min-width:0}
+.tile .l{font-size:13px;color:var(--ink2)}.tile .v{font-size:24px;font-weight:650;margin-top:2px}.tile .s{font-size:12.5px;color:var(--muted)}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;cursor:pointer}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:transparent}.btn.sm{padding:5px 9px;font-size:13px}
+.btn.ghost{background:transparent}
+input,select,textarea{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 10px;width:100%}
+textarea{min-height:120px;resize:vertical}
+label.f{display:block;font-size:13px;color:var(--ink2);margin:8px 0 4px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}td.n,th.n{text-align:right;white-space:nowrap}
+.tw{overflow:auto}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--s2);color:var(--ink2);white-space:nowrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:10px 0 16px}
+.tabs a{padding:8px 12px;border-bottom:2px solid transparent;color:var(--ink2);text-decoration:none;cursor:pointer}.tabs a.on{border-color:var(--acc);color:var(--ink);font-weight:600}
+.list .it{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}.list .it:last-child{border:0}
+.it .t{flex:1;min-width:0}.it .m{font-size:12.5px;color:var(--muted)}
+.chk{width:20px;height:20px;border-radius:6px;border:2px solid var(--line);cursor:pointer;flex:none;margin-top:2px;background:none}
+.chk.done{background:var(--acc);border-color:var(--acc)}
+.late{color:var(--bad);font-weight:600}
+/* naptár */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal .h{font-size:12px;color:var(--muted);text-align:center;padding:4px}
+.cal .d{min-height:86px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:5px;cursor:pointer;overflow:hidden}
+.cal .d.o{opacity:.45}.cal .d.t{outline:2px solid var(--acc)}.cal .d .n{font-size:12px;color:var(--muted)}
+.cal .e{font-size:11.5px;line-height:1.25;padding:2px 4px;border-radius:5px;margin-top:3px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:700px){.cal .d{min-height:54px}.cal .e{font-size:0;height:6px;padding:0}}
+/* modal */
+dialog{border:0;border-radius:16px;padding:0;max-width:560px;width:calc(100% - 24px);background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.4)}dialog .in{padding:18px}dialog .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;z-index:99;font-size:14px}
+.login{max-width:420px;margin:12vh auto;padding:0 16px}
+.bottom{display:none}
+.chart{position:relative;height:260px}
+.biz-card{cursor:pointer;border-left:5px solid var(--c,#888)}
+.muted{color:var(--muted)}.small{font-size:13px}
+.links a{display:inline-flex;margin:4px 8px 0 0}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}nav.side{display:none}
+  .bottom{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:50}
+  .bottom a{flex:1;text-align:center;font-size:11px;color:var(--ink2);text-decoration:none;padding:4px 0;cursor:pointer}.bottom a b{display:block;font-size:19px;font-weight:400}
+  .bottom a.on{color:var(--acc)}
+}
+</style>
+</head>
+<body>
+<div id="login" class="login hidden">
+  <div class="card">
+    <div class="brand"><i></i>Házi CRM</div>
+    <p class="muted small">Az összes vállalkozás, pénzügy, naptár és feladat egy helyen. Az adatok a saját Google-táblázatodban vannak.</p>
+    <label class="f">A motor címe (Apps Script /exec link)</label><input id="lUrl" placeholder="https://script.google.com/macros/s/…/exec">
+    <label class="f">Kulcs (KEY)</label><input id="lKey" type="password" autocomplete="current-password">
+    <label class="small row" style="margin-top:8px"><input type="checkbox" id="lRem" checked style="width:auto"> Emlékezz rám ezen az eszközön</label>
+    <div class="row" style="margin-top:14px"><button class="btn pri" id="lGo">Belépés</button><span class="sp"></span><button class="btn ghost" id="lDemo">Bemutató adatokkal</button></div>
+    <p id="lErr" class="neg small"></p>
+  </div>
+</div>
+
+<div id="app" class="app hidden">
+  <nav class="side">
+    <div class="brand"><i></i>Házi CRM</div>
+    <div class="nav" id="nav"></div>
+  </nav>
+  <main id="main"></main>
+  <div class="bottom" id="bottom"></div>
+</div>
+
+<dialog id="dlg"><div class="in" id="dlgIn"></div></dialog>
+
+<script>
+"use strict";
+/* ================= alapok ================= */
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ft = (n) => (n == null || isNaN(n)) ? "–" : (n < 0 ? "−" : "") + Math.round(Math.abs(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " Ft";
+const nf = (n) => (n == null || isNaN(n)) ? "–" : Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, del: (k) => { try { localStorage.removeItem(k); } catch (e) {} } };
+const pad = (n) => String(n).padStart(2, "0");
+const ymd = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const TODAY = () => ymd(new Date());
+const dOf = (v) => String(v || "").slice(0, 10);
+const tOf = (v) => { const m = String(v || "").match(/(\d{1,2}):(\d{2})/); return m ? pad(m[1]) + ":" + m[2] : ""; };
+const HU_DAYS = ["H", "K", "Sze", "Cs", "P", "Szo", "V"], HU_MON = ["január", "február", "március", "április", "május", "június", "július", "augusztus", "szeptember", "október", "november", "december"];
+const RATE = { HUF: 1, Ft: 1, EUR: 400, USD: 370 };   // tájékoztató árfolyam az összesítéshez (Beállításokban átírható)
+let API = { url: "", key: "" }, D = null, VIEW = { v: "ma" }, charts = [];
+
+function toast(t) { const e = document.createElement("div"); e.className = "toast"; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2600); }
+function huf(r) { const a = +r["Összeg"] || 0, c = r["Pénznem"] || "HUF"; return a * (RATE[c] ?? 1); }
+function biz(id) { return (D["Vállalkozások"] || []).find((b) => b.ID === id) || { ID: id, "Név": id || "–", "Szín": "#888" }; }
+function bizName(id) { return id ? biz(id)["Név"] : "Általános"; }
+function bizColor(id) { return biz(id)["Szín"] || "#888"; }
+
+/* ================= API ================= */
+async function apiGet() {
+  if (API.url === "demo") return demoData();
+  const r = await fetch(API.url + "?key=" + encodeURIComponent(API.key) + "&t=" + Date.now());
+  const d = await r.json(); if (d.error) throw new Error(d.error); return d;
+}
+async function apiPost(body) {
+  if (API.url === "demo") return demoPost(body);
+  const r = await fetch(API.url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ key: API.key, ...body }) });
+  const d = await r.json(); if (d.error) throw new Error(d.error); return d;
+}
+async function reload(msg) { D = await apiGet(); render(); if (msg) toast(msg); }
+async function act(body, msg) { try { await apiPost(body); await reload(msg); } catch (e) { toast("Hiba: " + e.message); } }
+
+/* ================= belépés ================= */
+async function login(url, key, rem) {
+  API = { url: url.trim(), key: key };
+  try { D = await apiGet(); } catch (e) { $("#lErr").textContent = "Nem sikerült belépni: " + e.message; return; }
+  if (rem && url !== "demo") { store.set("crm_url", API.url); store.set("crm_key", key); }
+  $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
+  const h = location.hash.slice(1); if (h) VIEW = parseHash(h);
+  render();
+}
+$("#lGo").onclick = () => login($("#lUrl").value, $("#lKey").value, $("#lRem").checked);
+$("#lDemo").onclick = () => login("demo", "", false);
+window.addEventListener("hashchange", () => { if (D) { VIEW = parseHash(location.hash.slice(1)); render(); } });
+function parseHash(h) { const [v, a, b] = h.split("/"); return { v: v || "ma", a: a ? decodeURIComponent(a) : "", b: b || "" }; }
+function go(v, a, b) { location.hash = [v, a && encodeURIComponent(a), b].filter(Boolean).join("/"); }
+
+/* ================= navigáció ================= */
+const NAV = [["ma", "🏠", "Ma"], ["naptar", "📅", "Naptár"], ["feladatok", "✅", "Feladatok"], ["penzugy", "💰", "Pénzügy"], ["rendelesek", "🧾", "Rendelések"], ["ugyfelek", "👥", "Ügyfelek"], ["email", "✉️", "E-mail"], ["beallitas", "⚙️", "Beállítások"]];
+function renderNav() {
+  const bz = (D["Vállalkozások"] || []).map((b) => `<a data-go="vall/${esc(b.ID)}" class="${VIEW.v === "vall" && VIEW.a === b.ID ? "on" : ""}"><span class="dot" style="background:${esc(b["Szín"])}"></span>${esc(b["Név"])}</a>`).join("");
+  $("#nav").innerHTML = NAV.slice(0, 7).map(([k, i, t]) => `<a data-go="${k}" class="${VIEW.v === k ? "on" : ""}">${i} ${t}</a>`).join("") +
+    `<div class="sec">Vállalkozások</div>${bz}<a data-go="vall/__uj">＋ Új vállalkozás</a><div class="sec">Egyéb</div><a data-go="beallitas" class="${VIEW.v === "beallitas" ? "on" : ""}">⚙️ Beállítások</a>`;
+  $("#bottom").innerHTML = [["ma", "🏠", "Ma"], ["naptar", "📅", "Naptár"], ["feladatok", "✅", "Teendők"], ["penzugy", "💰", "Pénz"], ["menu", "☰", "Több"]]
+    .map(([k, i, t]) => `<a data-go="${k}" class="${VIEW.v === k ? "on" : ""}"><b>${i}</b>${t}</a>`).join("");
+  $$("[data-go]").forEach((a) => a.onclick = () => { const [v, x] = a.dataset.go.split("/"); go(v, x); });
+}
+
+/* ================= segéd: naptár-ismétlődés, pénz ================= */
+function occurs(e, day) {
+  const d0 = dOf(e["Dátum"]); if (!d0) return false; if (d0 > day) return false; if (d0 === day) return true;
+  const a = new Date(d0 + "T12:00"), b = new Date(day + "T12:00"), diff = Math.round((b - a) / 864e5);
+  switch (e["Ismétlés"]) { case "naponta": return true; case "hetente": return diff % 7 === 0; case "havonta": return a.getDate() === b.getDate(); case "évente": return a.getDate() === b.getDate() && a.getMonth() === b.getMonth(); default: return false; }
+}
+function eventsOn(day, bizId) { return (D["Naptár"] || []).filter((e) => occurs(e, day) && (!bizId || e["Vállalkozás"] === bizId)).sort((x, y) => (tOf(x["Idő"]) || "99").localeCompare(tOf(y["Idő"]) || "99")); }
+function money(month, bizId) {
+  let inc = 0, exp = 0;
+  (D["Pénzmozgás"] || []).forEach((r) => { if ((!month || dOf(r["Dátum"]).startsWith(month)) && (!bizId || r["Vállalkozás"] === bizId)) { if (r["Típus"] === "bevétel") inc += huf(r); else exp += huf(r); } });
+  return { inc, exp, bal: inc - exp };
+}
+function fixedMonthly(bizId) { return (D["Ismétlődő"] || []).filter((r) => String(r["Aktív"]).toLowerCase() === "igen" && (!bizId || r["Vállalkozás"] === bizId))
+  .reduce((s, r) => s + (r["Típus"] === "bevétel" ? -1 : 1) * huf(r) / (r["Gyakoriság"] === "éves" ? 12 : 1), 0); }
+function openTasks(bizId) { return (D["Feladatok"] || []).filter((t) => t["Állapot"] !== "kész" && (!bizId || t["Vállalkozás"] === bizId))
+  .sort((a, b) => (dOf(a["Határidő"]) || "9999").localeCompare(dOf(b["Határidő"]) || "9999")); }
+function latestMetrics(bizId) { const m = {}; (D["Mutatók"] || []).filter((r) => r["Vállalkozás"] === bizId).forEach((r) => { if (!m[r["Kulcs"]] || dOf(r["Dátum"]) >= m[r["Kulcs"]].d) m[r["Kulcs"]] = { v: r["Érték"], d: dOf(r["Dátum"]) }; }); return m; }
+
+/* ================= komponensek ================= */
+const tile = (l, v, s, cls = "") => `<div class="card tile"><div class="l">${l}</div><div class="v ${cls}">${v}</div>${s ? `<div class="s">${s}</div>` : ""}</div>`;
+function taskList(ts, showBiz = true) {
+  if (!ts.length) return `<p class="muted small">Nincs nyitott feladat.</p>`;
+  const t0 = TODAY();
+  return `<div class="list">${ts.map((t) => { const d = dOf(t["Határidő"]), late = d && d < t0;
+    return `<div class="it"><button class="chk ${t["Állapot"] === "kész" ? "done" : ""}" data-done="${esc(t.ID)}" title="Kész"></button>
+      <div class="t"><div>${esc(t["Feladat"])}</div><div class="m">${showBiz ? `<span class="dot" style="background:${esc(bizColor(t["Vállalkozás"]))}"></span> ${esc(bizName(t["Vállalkozás"]))} · ` : ""}${d ? `<span class="${late ? "late" : ""}">${late ? "lejárt: " : ""}${d}</span>` : "nincs határidő"}${t["Prioritás"] ? " · " + esc(t["Prioritás"]) : ""}${t["Felelős"] ? " · " + esc(t["Felelős"]) : ""}</div></div>
+      <button class="btn sm ghost" data-edit="Feladatok|${esc(t.ID)}">✎</button></div>`; }).join("")}</div>`;
+}
+function evList(es) {
+  if (!es.length) return `<p class="muted small">Nincs esemény.</p>`;
+  return `<div class="list">${es.map((e) => `<div class="it"><span class="dot" style="background:${esc(bizColor(e["Vállalkozás"]))};margin-top:7px"></span>
+    <div class="t"><div>${tOf(e["Idő"]) ? `<b>${tOf(e["Idő"])}</b> ` : ""}${esc(e["Cím"])}</div><div class="m">${esc(bizName(e["Vállalkozás"]))}${e["Típus"] ? " · " + esc(e["Típus"]) : ""}${e["Ismétlés"] ? " · " + esc(e["Ismétlés"]) : ""}${e["Forrás"] ? " · automatikus" : ""}</div></div>
+    <button class="btn sm ghost" data-edit="Naptár|${esc(e.ID)}">✎</button></div>`).join("")}</div>`;
+}
+function bindCommon(root = document) {
+  $$("[data-done]", root).forEach((b) => b.onclick = () => { const t = D["Feladatok"].find((x) => x.ID === b.dataset.done); act({ action: "update", sheet: "Feladatok", id: t.ID, changes: { "Állapot": t["Állapot"] === "kész" ? "nyitott" : "kész" } }, "Mentve"); });
+  $$("[data-edit]", root).forEach((b) => b.onclick = () => { const [s, id] = b.dataset.edit.split("|"); form(s, (D[s] || []).find((x) => x.ID === id)); });
+  $$("[data-new]", root).forEach((b) => b.onclick = () => { const [s, bz] = b.dataset.new.split("|"); form(s, bz ? { "Vállalkozás": bz } : {}); });
+  $$("[data-go]", root).forEach((a) => a.onclick = () => { const [v, x, y] = a.dataset.go.split("/"); go(v, x, y); });
+}
+
+/* ================= űrlapok ================= */
+const FORMS = {
+  "Feladatok": [["Feladat", "text"], ["Vállalkozás", "biz"], ["Határidő", "date"], ["Prioritás", ["", "magas", "közepes", "alacsony"]], ["Felelős", ["Csongor", "Claude", "más"]], ["Állapot", ["nyitott", "folyamatban", "kész"]], ["Megjegyzés", "area"]],
+  "Naptár": [["Cím", "text"], ["Vállalkozás", "biz"], ["Dátum", "date"], ["Idő", "time"], ["Vége", "time"], ["Típus", ["esemény", "határidő", "poszt", "cikk", "hirdetés", "kampány", "ünnep", "megbeszélés", "emlékeztető"]], ["Ismétlés", ["", "naponta", "hetente", "havonta", "évente"]], ["Emlékeztető", "text", "percek előtte, pl. 60,10"], ["Leírás", "area"]],
+  "Pénzmozgás": [["Típus", ["bevétel", "kiadás"]], ["Összeg", "number"], ["Pénznem", ["HUF", "EUR", "USD"]], ["Dátum", "date"], ["Vállalkozás", "biz"], ["Kategória", ["értékesítés", "előfizetés", "hirdetés", "anyag", "eszköz", "szolgáltatás", "adó", "fizetés", "egyéb"]], ["Leírás", "text"]],
+  "Ismétlődő": [["Megnevezés", "text"], ["Vállalkozás", "biz"], ["Típus", ["kiadás", "bevétel"]], ["Összeg", "number"], ["Pénznem", ["HUF", "EUR", "USD"]], ["Gyakoriság", ["havi", "éves"]], ["Következő", "date"], ["Aktív", ["igen", "nem"]], ["Kategória", ["előfizetés", "domain", "tárhely", "egyéb"]], ["Megjegyzés", "text"]],
+  "Ügyfelek": [["Név", "text"], ["E-mail", "email"], ["Telefon", "text"], ["Vállalkozás", "biz"], ["Forrás", "text"], ["Állapot", ["érdeklődő", "előrendelő", "vevő", "partner", "inaktív"]], ["Címkék", "text"], ["Megjegyzés", "area"]],
+  "Rendelések": [["Dátum", "date"], ["Vállalkozás", "biz"], ["Platform", ["weboldal", "Cults3D", "MakerWorld", "Etsy", "személyes", "egyéb"]], ["Ügyfél", "text"], ["E-mail", "email"], ["Termék", "text"], ["Összeg", "number"], ["Állapot", ["új", "előrendelés", "fizetve", "gyártás", "postázva", "kész", "lemondva"]], ["Megjegyzés", "area"]],
+  "Jegyzetek": [["Vállalkozás", "biz"], ["Szöveg", "area"]],
+  "Vállalkozások": [["Név", "text"], ["ID", "text", "rövid azonosító, pl. smartdrobe"], ["Szín", "color"], ["Állapot", ["aktív", "tervezés", "szünetel", "lezárt"]], ["Leírás", "text"], ["Weboldal", "url"], ["Dashboard", "url"], ["Repó", "text"], ["E-mail", "email"], ["Megjegyzés", "area"]],
+};
+function field([k, t, ph], v) {
+  const id = "f_" + k.replace(/\W/g, "_");
+  if (Array.isArray(t)) return `<label class="f">${k}</label><select id="${id}" data-k="${k}">${t.map((o) => `<option ${String(v ?? "") === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+  if (t === "biz") return `<label class="f">Vállalkozás</label><select id="${id}" data-k="${k}"><option value="">Általános</option>${(D["Vállalkozások"] || []).map((b) => `<option value="${esc(b.ID)}" ${v === b.ID ? "selected" : ""}>${esc(b["Név"])}</option>`).join("")}</select>`;
+  if (t === "area") return `<label class="f">${k}</label><textarea id="${id}" data-k="${k}">${esc(v)}</textarea>`;
+  const val = t === "date" ? dOf(v) : t === "time" ? tOf(v) : v;
+  return `<label class="f">${k}</label><input id="${id}" data-k="${k}" type="${t === "url" ? "url" : t}" value="${esc(val)}" ${ph ? `placeholder="${esc(ph)}"` : ""}>`;
+}
+function form(sheet, row = {}) {
+  const isNew = !row.ID || sheet === "Vállalkozások" && !D["Vállalkozások"].some((b) => b.ID === row.ID);
+  const defs = FORMS[sheet] || [];
+  if (isNew && sheet === "Pénzmozgás" && !row["Dátum"]) row["Dátum"] = TODAY();
+  if (isNew && sheet === "Rendelések" && !row["Dátum"]) row["Dátum"] = TODAY();
+  if (isNew && sheet === "Pénzmozgás" && !row["Pénznem"]) row["Pénznem"] = "HUF";
+  $("#dlgIn").innerHTML = `<h3>${isNew ? "Új" : "Szerkesztés"}: ${sheet}</h3>${defs.map((d) => field(d, row[d[0]])).join("")}
+    <div class="acts">${!isNew ? `<button class="btn" id="fDel" style="margin-right:auto;color:var(--bad)">Törlés</button>` : ""}<button class="btn" id="fCancel">Mégse</button><button class="btn pri" id="fSave">Mentés</button></div>`;
+  const dlg = $("#dlg"); dlg.showModal();
+  $("#fCancel").onclick = () => dlg.close();
+  if ($("#fDel")) $("#fDel").onclick = () => { if (confirmLite()) { dlg.close(); act({ action: "delete", sheet, id: row.ID }, "Törölve"); } };
+  $("#fSave").onclick = () => {
+    const ch = {}; $$("[data-k]", $("#dlgIn")).forEach((i) => ch[i.dataset.k] = i.type === "number" ? (i.value === "" ? "" : +i.value) : i.value);
+    if (sheet === "Vállalkozások" && !ch.ID) ch.ID = String(ch["Név"] || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "").slice(0, 20);
+    dlg.close();
+    act(isNew ? { action: "add", sheet, row: ch } : { action: "update", sheet, id: row.ID, changes: ch }, "Mentve");
+  };
+}
+let _cf = 0; function confirmLite() { const n = Date.now(); if (n - _cf < 3000) return true; _cf = n; toast("A törléshez nyomd meg még egyszer"); return false; }
+
+/* ================= nézetek ================= */
+function vMa() {
+  const t0 = TODAY(), mon = t0.slice(0, 7), m = money(mon), fx = fixedMonthly();
+  const late = openTasks().filter((t) => dOf(t["Határidő"]) && dOf(t["Határidő"]) < t0), today = openTasks().filter((t) => dOf(t["Határidő"]) === t0);
+  const next7 = []; for (let i = 1; i <= 7; i++) { const d = ymd(new Date(Date.now() + i * 864e5)); eventsOn(d).filter((e) => !["naponta", "hetente"].includes(e["Ismétlés"])).forEach((e) => next7.push({ ...e, _d: d })); }
+  const h = new Date().getHours(), hi = h < 10 ? "Jó reggelt" : h < 18 ? "Szia" : "Jó estét";
+  const orders = (D["Rendelések"] || []).filter((r) => dOf(r["Dátum"]).slice(0, 7) === mon);
+  return `<h1>${hi}, Csongor!</h1><p class="sub">${new Date().toLocaleDateString("hu-HU", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}</p>
+  <div class="grid g4">
+    ${tile("Bevétel (e hónap)", ft(m.inc), "", "pos")}${tile("Kiadás (e hónap)", ft(m.exp), fx ? `fix havi: ${ft(fx)}` : "", "neg")}
+    ${tile("Egyenleg (e hónap)", ft(m.bal), "", m.bal >= 0 ? "pos" : "neg")}${tile("Nyitott feladat", nf(openTasks().length), late.length ? `<span class="late">${late.length} lejárt</span>` : "egy sem lejárt")}
+    ${tile("Rendelés (e hónap)", nf(orders.length), ft(orders.reduce((s, r) => s + (+r["Összeg"] || 0), 0)))}
+  </div>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card"><div class="row"><h3>📅 Ma</h3><span class="sp"></span><button class="btn sm" data-new="Naptár">＋ Esemény</button></div>${evList(eventsOn(t0))}</div>
+    <div class="card"><div class="row"><h3>✅ Teendők</h3><span class="sp"></span><button class="btn sm" data-new="Feladatok">＋ Feladat</button></div>${taskList([...late, ...today].length ? [...late, ...today] : openTasks().slice(0, 6))}</div>
+  </div>
+  <h2>A következő 7 nap</h2><div class="card">${next7.length ? `<div class="list">${next7.map((e) => `<div class="it"><span class="dot" style="background:${esc(bizColor(e["Vállalkozás"]))};margin-top:7px"></span><div class="t">${esc(e["Cím"])}<div class="m">${e._d} ${tOf(e["Idő"])} · ${esc(bizName(e["Vállalkozás"]))}</div></div></div>`).join("")}</div>` : `<p class="muted small">Nincs kiemelt esemény.</p>`}</div>
+  <h2>Vállalkozások</h2><div class="grid g3">${(D["Vállalkozások"] || []).map(bizCard).join("")}</div>`;
+}
+function bizCard(b) {
+  const m = money(TODAY().slice(0, 7), b.ID), ot = openTasks(b.ID).length;
+  const met = latestMetrics(b.ID), mk = Object.keys(met).slice(0, 3);
+  return `<div class="card biz-card" style="--c:${esc(b["Szín"])}" data-go="vall/${esc(b.ID)}"><div class="row"><h3>${esc(b["Név"])}</h3><span class="sp"></span><span class="pill">${esc(b["Állapot"] || "")}</span></div>
+    <div class="small muted">${esc(b["Leírás"] || "")}</div>
+    <div class="row small" style="margin-top:8px"><span>💰 <span class="pos">${ft(m.inc)}</span> / <span class="neg">${ft(m.exp)}</span></span><span>✅ ${ot} nyitott</span></div>
+    ${mk.length ? `<div class="small" style="margin-top:6px">${mk.map((k) => `${esc(k)}: <b>${esc(met[k].v)}</b>`).join(" · ")}</div>` : ""}</div>`;
+}
+
+function vNaptar() {
+  const base = VIEW.a && /^\d{4}-\d{2}$/.test(VIEW.a) ? VIEW.a : TODAY().slice(0, 7);
+  const [y, mo] = base.split("-").map(Number), first = new Date(y, mo - 1, 1), start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7));
+  const prev = ymd(new Date(y, mo - 2, 1)).slice(0, 7), next = ymd(new Date(y, mo, 1)).slice(0, 7), sel = VIEW.b || TODAY();
+  const fb = store.get("crm_calbiz") || "";
+  let cells = HU_DAYS.map((d) => `<div class="h">${d}</div>`).join("");
+  for (let i = 0; i < 42; i++) { const d = new Date(start); d.setDate(start.getDate() + i); const k = ymd(d); const es = eventsOn(k, fb);
+    cells += `<div class="d ${d.getMonth() !== mo - 1 ? "o" : ""} ${k === TODAY() ? "t" : ""}" data-day="${k}"><div class="n">${d.getDate()}</div>${es.slice(0, 3).map((e) => `<div class="e" style="background:${esc(bizColor(e["Vállalkozás"]))}">${tOf(e["Idő"]) ? tOf(e["Idő"]) + " " : ""}${esc(e["Cím"])}</div>`).join("")}${es.length > 3 ? `<div class="n">+${es.length - 3}</div>` : ""}</div>`; }
+  const tasksDue = openTasks().filter((t) => dOf(t["Határidő"]) === sel);
+  return `<div class="row"><h1>Naptár</h1><span class="sp"></span><button class="btn pri" data-new="Naptár">＋ Esemény</button></div>
+  <div class="row" style="margin:10px 0"><button class="btn" data-go="naptar/${prev}">‹</button><b style="min-width:150px;text-align:center">${y}. ${HU_MON[mo - 1]}</b><button class="btn" data-go="naptar/${next}">›</button><button class="btn ghost" data-go="naptar">Ma</button>
+    <span class="sp"></span><select id="calBiz" style="width:auto"><option value="">Minden vállalkozás</option>${(D["Vállalkozások"] || []).map((b) => `<option value="${esc(b.ID)}" ${fb === b.ID ? "selected" : ""}>${esc(b["Név"])}</option>`).join("")}</select></div>
+  <div class="cal">${cells}</div>
+  <h2>${sel}</h2><div class="grid g2"><div class="card"><h3>Események</h3>${evList(eventsOn(sel, fb))}</div><div class="card"><h3>Ekkora esedékes feladatok</h3>${taskList(tasksDue)}</div></div>
+  <p class="small muted">A naptár a Google-naptáradba is szinkronizálódik („Házi CRM” naptár), így a telefonod is emlékeztet.</p>`;
+}
+function afterNaptar() {
+  $$("[data-day]").forEach((c) => c.onclick = () => go("naptar", (VIEW.a && /^\d{4}-\d{2}$/.test(VIEW.a)) ? VIEW.a : TODAY().slice(0, 7), c.dataset.day));
+  $("#calBiz").onchange = (e) => { store.set("crm_calbiz", e.target.value); render(); };
+}
+
+function vFeladatok(bizId) {
+  const st = store.get("crm_tfilter") || "nyitott";
+  let ts = (D["Feladatok"] || []).filter((t) => !bizId || t["Vállalkozás"] === bizId);
+  ts = st === "mind" ? ts : st === "kész" ? ts.filter((t) => t["Állapot"] === "kész") : ts.filter((t) => t["Állapot"] !== "kész");
+  ts.sort((a, b) => (dOf(a["Határidő"]) || "9999").localeCompare(dOf(b["Határidő"]) || "9999"));
+  return `${bizId ? "" : `<div class="row"><h1>Feladatok</h1><span class="sp"></span><button class="btn pri" data-new="Feladatok">＋ Feladat</button></div>`}
+  <div class="row" style="margin:10px 0">${["nyitott", "kész", "mind"].map((s) => `<button class="btn sm ${st === s ? "pri" : ""}" data-tf="${s}">${s}</button>`).join("")}${bizId ? `<span class="sp"></span><button class="btn sm pri" data-new="Feladatok|${esc(bizId)}">＋ Feladat</button>` : ""}</div>
+  <div class="card">${taskList(ts, !bizId)}</div>`;
+}
+
+function vPenzugy(bizId) {
+  const mon = store.get("crm_mon") || TODAY().slice(0, 7);
+  const m = money(mon, bizId), y = money(mon.slice(0, 4), bizId);
+  const rows = (D["Pénzmozgás"] || []).filter((r) => dOf(r["Dátum"]).slice(0, 7) === mon && (!bizId || r["Vállalkozás"] === bizId)).sort((a, b) => dOf(b["Dátum"]).localeCompare(dOf(a["Dátum"])));
+  const byBiz = {}; (D["Pénzmozgás"] || []).filter((r) => dOf(r["Dátum"]).slice(0, 7) === mon).forEach((r) => { const k = r["Vállalkozás"] || ""; byBiz[k] = byBiz[k] || { inc: 0, exp: 0 }; byBiz[k][r["Típus"] === "bevétel" ? "inc" : "exp"] += huf(r); });
+  const byCat = {}; rows.forEach((r) => { if (r["Típus"] !== "bevétel") byCat[r["Kategória"] || "egyéb"] = (byCat[r["Kategória"] || "egyéb"] || 0) + huf(r); });
+  const rec = (D["Ismétlődő"] || []).filter((r) => !bizId || r["Vállalkozás"] === bizId);
+  const months = []; for (let i = 11; i >= 0; i--) { const d = new Date(+mon.slice(0, 4), +mon.slice(5) - 1 - i, 1); months.push(ymd(d).slice(0, 7)); }
+  window._fin = { months, inc: months.map((k) => money(k, bizId).inc), exp: months.map((k) => money(k, bizId).exp) };
+  return `${bizId ? "" : `<div class="row"><h1>Pénzügy</h1><span class="sp"></span><button class="btn pri" data-new="Pénzmozgás">＋ Bevétel / kiadás</button></div>`}
+  <div class="row" style="margin:10px 0"><input type="month" id="mon" value="${mon}" style="width:auto">${bizId ? `<span class="sp"></span><button class="btn sm pri" data-new="Pénzmozgás|${esc(bizId)}">＋ Bevétel / kiadás</button>` : ""}</div>
+  <div class="grid g4">${tile("Bevétel", ft(m.inc), "", "pos")}${tile("Kiadás", ft(m.exp), "", "neg")}${tile("Egyenleg", ft(m.bal), "", m.bal >= 0 ? "pos" : "neg")}${tile("Fix havi költség", ft(fixedMonthly(bizId)), "aktív ismétlődők")}${tile(mon.slice(0, 4) + " eddig", ft(y.bal), `be ${ft(y.inc)} · ki ${ft(y.exp)}`, y.bal >= 0 ? "pos" : "neg")}</div>
+  <div class="card" style="margin-top:12px"><h3>Utolsó 12 hónap</h3><div class="chart"><canvas id="finChart"></canvas></div></div>
+  <div class="grid g2" style="margin-top:12px">
+    ${bizId ? "" : `<div class="card"><h3>Vállalkozásonként (${mon})</h3><div class="tw"><table><tr><th>Vállalkozás</th><th class="n">Bevétel</th><th class="n">Kiadás</th><th class="n">Egyenleg</th></tr>${Object.entries(byBiz).map(([k, v]) => `<tr><td><span class="dot" style="background:${esc(bizColor(k))}"></span> ${esc(bizName(k))}</td><td class="n pos">${ft(v.inc)}</td><td class="n neg">${ft(v.exp)}</td><td class="n">${ft(v.inc - v.exp)}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Nincs tétel ebben a hónapban.</td></tr>`}</table></div></div>`}
+    <div class="card"><h3>Kiadások kategóriánként</h3><div class="tw"><table>${Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n">${ft(v)}</td></tr>`).join("") || `<tr><td class="muted">Nincs kiadás.</td></tr>`}</table></div></div>
+  </div>
+  <h2>Tételek (${mon})</h2><div class="card tw"><table><tr><th>Dátum</th>${bizId ? "" : "<th>Vállalkozás</th>"}<th>Leírás</th><th>Kategória</th><th class="n">Összeg</th><th></th></tr>
+    ${rows.map((r) => `<tr><td>${dOf(r["Dátum"])}</td>${bizId ? "" : `<td>${esc(bizName(r["Vállalkozás"]))}</td>`}<td>${esc(r["Leírás"])}${r["Forrás"] ? ` <span class="pill">${esc(r["Forrás"])}</span>` : ""}</td><td>${esc(r["Kategória"])}</td><td class="n ${r["Típus"] === "bevétel" ? "pos" : "neg"}">${r["Típus"] === "bevétel" ? "+" : "−"}${nf(r["Összeg"])} ${esc(r["Pénznem"] || "HUF")}</td><td><button class="btn sm ghost" data-edit="Pénzmozgás|${esc(r.ID)}">✎</button></td></tr>`).join("") || `<tr><td colspan="6" class="muted">Nincs tétel. Az ＋ gombbal rögzíthetsz bevételt vagy kiadást.</td></tr>`}</table></div>
+  <div class="row" style="margin-top:22px"><h2 style="margin:0">Ismétlődő tételek (előfizetések, fix költségek)</h2><span class="sp"></span><button class="btn sm" data-new="Ismétlődő${bizId ? "|" + esc(bizId) : ""}">＋ Ismétlődő</button></div>
+  <div class="card tw" style="margin-top:10px"><table><tr><th>Megnevezés</th>${bizId ? "" : "<th>Vállalkozás</th>"}<th class="n">Összeg</th><th>Gyakoriság</th><th>Következő</th><th>Aktív</th><th></th></tr>
+    ${rec.map((r) => `<tr><td>${esc(r["Megnevezés"])}${r["Megjegyzés"] ? `<div class="small muted">${esc(r["Megjegyzés"])}</div>` : ""}</td>${bizId ? "" : `<td>${esc(bizName(r["Vállalkozás"]))}</td>`}<td class="n">${r["Összeg"] === "" ? `<span class="warn">add meg</span>` : nf(r["Összeg"]) + " " + esc(r["Pénznem"] || "")}</td><td>${esc(r["Gyakoriság"])}</td><td>${dOf(r["Következő"])}</td><td>${esc(r["Aktív"])}</td><td><button class="btn sm ghost" data-edit="Ismétlődő|${esc(r.ID)}">✎</button></td></tr>`).join("") || `<tr><td colspan="7" class="muted">Nincs ismétlődő tétel.</td></tr>`}</table>
+    <p class="small muted">Az aktív ismétlődő tételeket a rendszer esedékességkor magától könyveli. A devizás összegeket tájékoztató árfolyamon (EUR ${RATE.EUR}, USD ${RATE.USD} Ft) adja össze.</p></div>`;
+}
+function afterPenzugy() {
+  $("#mon").onchange = (e) => { store.set("crm_mon", e.target.value); render(); };
+  const f = window._fin, c = $("#finChart"); if (!c || !window.Chart) return;
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  charts.push(new Chart(c, { type: "bar", data: { labels: f.months.map((m) => m.slice(2).replace("-", ".")), datasets: [
+    { label: "Bevétel", data: f.inc, backgroundColor: css("--good") }, { label: "Kiadás", data: f.exp, backgroundColor: css("--bad") }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { labels: { color: css("--ink2") } } }, scales: { x: { ticks: { color: css("--muted") }, grid: { display: false } }, y: { ticks: { color: css("--muted") }, grid: { color: css("--line") } } } } }));
+}
+
+function table(sheet, cols, rows, bizId) {
+  return `<div class="card tw"><table><tr>${cols.map((c) => `<th class="${c[2] ? "n" : ""}">${c[0]}</th>`).join("")}<th></th></tr>
+  ${rows.map((r) => `<tr>${cols.map((c) => `<td class="${c[2] ? "n" : ""}">${c[1](r)}</td>`).join("")}<td><button class="btn sm ghost" data-edit="${sheet}|${esc(r.ID)}">✎</button></td></tr>`).join("") || `<tr><td colspan="${cols.length + 1}" class="muted">Még nincs tétel.</td></tr>`}</table></div>`;
+}
+function vRendelesek(bizId) {
+  const q = (store.get("crm_q") || "").toLowerCase();
+  const rows = (D["Rendelések"] || []).filter((r) => (!bizId || r["Vállalkozás"] === bizId) && (!q || JSON.stringify(r).toLowerCase().includes(q))).sort((a, b) => dOf(b["Dátum"]).localeCompare(dOf(a["Dátum"])));
+  const sum = rows.reduce((s, r) => s + (+r["Összeg"] || 0), 0);
+  return `${bizId ? "" : `<div class="row"><h1>Rendelések</h1><span class="sp"></span><button class="btn pri" data-new="Rendelések">＋ Rendelés</button></div>`}
+  <div class="row" style="margin:10px 0"><input id="q" placeholder="Keresés…" value="${esc(q)}" style="max-width:320px"><span class="pill">${rows.length} db · ${ft(sum)}</span>${bizId ? `<span class="sp"></span><button class="btn sm pri" data-new="Rendelések|${esc(bizId)}">＋ Rendelés</button>` : ""}</div>
+  ${table("Rendelések", [["Dátum", (r) => dOf(r["Dátum"])], ...(bizId ? [] : [["Vállalkozás", (r) => esc(bizName(r["Vállalkozás"]))]]), ["Platform", (r) => esc(r["Platform"])], ["Ügyfél", (r) => esc(r["Ügyfél"]) + (r["E-mail"] ? `<div class="small muted">${esc(r["E-mail"])}</div>` : "")], ["Termék", (r) => esc(r["Termék"])], ["Összeg", (r) => r["Összeg"] === "" ? "–" : ft(+r["Összeg"]), 1], ["Állapot", (r) => `<span class="pill">${esc(r["Állapot"])}</span>`]], rows)}`;
+}
+function vUgyfelek(bizId) {
+  const q = (store.get("crm_q") || "").toLowerCase();
+  const rows = (D["Ügyfelek"] || []).filter((r) => (!bizId || r["Vállalkozás"] === bizId) && (!q || JSON.stringify(r).toLowerCase().includes(q)));
+  return `${bizId ? "" : `<div class="row"><h1>Ügyfelek</h1><span class="sp"></span><button class="btn pri" data-new="Ügyfelek">＋ Ügyfél</button></div>`}
+  <div class="row" style="margin:10px 0"><input id="q" placeholder="Keresés…" value="${esc(q)}" style="max-width:320px"><span class="pill">${rows.length} fő</span>${bizId ? `<span class="sp"></span><button class="btn sm pri" data-new="Ügyfelek|${esc(bizId)}">＋ Ügyfél</button>` : ""}</div>
+  ${table("Ügyfelek", [["Név", (r) => esc(r["Név"])], ["Kapcsolat", (r) => (r["E-mail"] ? `<a data-mail="${esc(r["E-mail"])}">${esc(r["E-mail"])}</a>` : "") + (r["Telefon"] ? `<div class="small">${esc(r["Telefon"])}</div>` : "")], ...(bizId ? [] : [["Vállalkozás", (r) => esc(bizName(r["Vállalkozás"]))]]), ["Állapot", (r) => `<span class="pill">${esc(r["Állapot"])}</span>`], ["Forrás", (r) => esc(r["Forrás"])], ["Megjegyzés", (r) => `<span class="small">${esc(r["Megjegyzés"])}</span>`]], rows)}`;
+}
+function afterSearch() {
+  const q = $("#q"); if (q) { q.oninput = () => { store.set("crm_q", q.value); clearTimeout(window._qt); window._qt = setTimeout(() => { render(); const n = $("#q"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 300); }; }
+  $$("[data-mail]").forEach((a) => a.onclick = () => { store.set("crm_to", a.dataset.mail); go("email"); });
+}
+
+const TEMPLATES = {
+  "": { s: "", b: "" },
+  "Előrendelés köszönő": { s: "Köszönjük az előrendelésed – Nagyi meséi", b: "Kedves [Név]!\n\nKöszönjük, hogy előrendelted a Nagyi meséit. Amikor elindul a gyártás, e-mailben értesítünk, és akkor dönthetsz a vásárlásról. Most fizetni nem kell.\n\nHa kérdésed van, csak válaszolj erre a levélre.\n\nÜdvözlettel:\nCsongor" },
+  "Ajánlatkérés válasz (Ferzi 3D)": { s: "Ajánlat – Ferzi 3D", b: "Kedves [Név]!\n\nKöszönöm a megkeresést. A leírt alkatrész nyomtatását [anyag]-ból [határidő]-re tudom vállalni, az ára [összeg] Ft.\n\nHa megfelel, válaszolj erre a levélre, és elindítom.\n\nÜdvözlettel:\nFerenczi Csongor – Ferzi 3D" },
+  "Követő levél": { s: "Csak érdeklődöm", b: "Kedves [Név]!\n\nPár napja beszéltünk a(z) [téma] kapcsán. Érdeklődnék, hogy sikerült-e döntenetek, vagy van-e még kérdésetek.\n\nÜdvözlettel:\nCsongor" },
+};
+function vEmail() {
+  const to = store.get("crm_to") || "";
+  return `<h1>E-mail küldése</h1><p class="sub">A saját Gmail-fiókodból megy ki, és bekerül a jegyzetek közé.</p>
+  <div class="card" style="max-width:720px">
+    <label class="f">Sablon</label><select id="eT">${Object.keys(TEMPLATES).map((k) => `<option>${esc(k)}</option>`).join("")}</select>
+    <label class="f">Címzett</label><input id="eTo" list="eList" value="${esc(to)}"><datalist id="eList">${(D["Ügyfelek"] || []).filter((c) => c["E-mail"]).map((c) => `<option value="${esc(c["E-mail"])}">${esc(c["Név"])}</option>`).join("")}</datalist>
+    ${field(["Vállalkozás", "biz"], "")}
+    <label class="f">Tárgy</label><input id="eS"><label class="f">Szöveg</label><textarea id="eB" style="min-height:220px"></textarea>
+    <div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn pri" id="eSend">Küldés</button></div></div>`;
+}
+function afterEmail() {
+  $("#eT").onchange = (e) => { const t = TEMPLATES[e.target.value]; $("#eS").value = t.s; $("#eB").value = t.b; };
+  $("#eSend").onclick = () => { const to = $("#eTo").value.trim(), s = $("#eS").value.trim(); if (!to || !s) return toast("Címzett és tárgy kell");
+    if (!confirmLite()) return; store.del("crm_to"); act({ action: "email", to, subject: s, body: $("#eB").value, vallalkozas: $("#f_Vállalkozás")?.value || "" }, "Elküldve ✉️"); };
+}
+
+function vVall() {
+  if (VIEW.a === "__uj") { setTimeout(() => form("Vállalkozások", { "Szín": "#3d6b8c", "Állapot": "aktív" }), 0); VIEW.a = ""; return vMa(); }
+  const b = biz(VIEW.a), tab = VIEW.b || "attekintes", m = money(TODAY().slice(0, 7), b.ID), met = latestMetrics(b.ID);
+  const T = [["attekintes", "Áttekintés"], ["feladatok", "Feladatok"], ["naptar", "Naptár"], ["penzugy", "Pénzügy"], ["rendelesek", "Rendelések"], ["ugyfelek", "Ügyfelek"], ["jegyzetek", "Jegyzetek"]];
+  let body = "";
+  if (tab === "attekintes") {
+    const up = []; for (let i = 0; i <= 30; i++) { const d = ymd(new Date(Date.now() + i * 864e5)); eventsOn(d, b.ID).filter((e) => !["naponta"].includes(e["Ismétlés"])).forEach((e) => up.push({ ...e, _d: d })); }
+    body = `<div class="grid g4">${tile("Bevétel (e hónap)", ft(m.inc), "", "pos")}${tile("Kiadás (e hónap)", ft(m.exp), "", "neg")}${tile("Nyitott feladat", nf(openTasks(b.ID).length))}${tile("Rendelés összesen", nf((D["Rendelések"] || []).filter((r) => r["Vállalkozás"] === b.ID).length))}
+      ${Object.entries(met).map(([k, v]) => tile(esc(k), esc(v.v), v.d)).join("")}</div>
+      <div class="card links" style="margin-top:12px"><h3>Gyorslinkek</h3>${b["Dashboard"] ? `<a class="btn" href="${esc(b["Dashboard"])}" target="_blank" rel="noopener">📊 Dashboard</a>` : ""}${b["Weboldal"] ? `<a class="btn" href="${esc(b["Weboldal"])}" target="_blank" rel="noopener">🌐 Weboldal</a>` : ""}${b["Repó"] ? `<a class="btn" href="https://github.com/${esc(b["Repó"])}" target="_blank" rel="noopener">🛠 GitHub</a>` : ""}<button class="btn" data-edit="Vállalkozások|${esc(b.ID)}">✎ Adatok szerkesztése</button>
+      ${b["Megjegyzés"] ? `<p class="small muted">${esc(b["Megjegyzés"])}</p>` : ""}</div>
+      ${b["Dashboard"] ? `<div class="card" style="margin-top:12px;padding:0;overflow:hidden"><iframe src="${esc(b["Dashboard"])}" style="width:100%;height:70vh;border:0" loading="lazy" title="Dashboard"></iframe></div>` : ""}
+      <div class="grid g2" style="margin-top:12px"><div class="card"><h3>Teendők</h3>${taskList(openTasks(b.ID).slice(0, 8), false)}</div><div class="card"><h3>Következő 30 nap</h3>${up.length ? `<div class="list">${up.slice(0, 10).map((e) => `<div class="it"><div class="t">${esc(e["Cím"])}<div class="m">${e._d} ${tOf(e["Idő"])}</div></div></div>`).join("")}</div>` : `<p class="muted small">Nincs esemény.</p>`}</div></div>`;
+  } else if (tab === "feladatok") body = vFeladatok(b.ID);
+  else if (tab === "naptar") { const es = (D["Naptár"] || []).filter((e) => e["Vállalkozás"] === b.ID).sort((x, y) => dOf(x["Dátum"]).localeCompare(dOf(y["Dátum"])));
+    body = `<div class="row"><span class="sp"></span><button class="btn sm pri" data-new="Naptár|${esc(b.ID)}">＋ Esemény</button></div><div class="card" style="margin-top:10px">${evList(es)}</div>`; }
+  else if (tab === "penzugy") body = vPenzugy(b.ID);
+  else if (tab === "rendelesek") body = vRendelesek(b.ID);
+  else if (tab === "ugyfelek") body = vUgyfelek(b.ID);
+  else if (tab === "jegyzetek") { const ns = (D["Jegyzetek"] || []).filter((n) => n["Vállalkozás"] === b.ID).sort((x, y) => String(y["Dátum"]).localeCompare(String(x["Dátum"])));
+    body = `<div class="row"><span class="sp"></span><button class="btn sm pri" data-new="Jegyzetek|${esc(b.ID)}">＋ Jegyzet</button></div><div class="card" style="margin-top:10px">${ns.length ? `<div class="list">${ns.map((n) => `<div class="it"><div class="t" style="white-space:pre-wrap">${esc(n["Szöveg"])}<div class="m">${esc(String(n["Dátum"]).replace("T", " "))}</div></div><button class="btn sm ghost" data-edit="Jegyzetek|${esc(n.ID)}">✎</button></div>`).join("")}</div>` : `<p class="muted small">Még nincs jegyzet.</p>`}</div>`; }
+  return `<div class="row"><span class="dot" style="background:${esc(b["Szín"])};width:14px;height:14px"></span><h1>${esc(b["Név"])}</h1><span class="pill">${esc(b["Állapot"] || "")}</span></div><p class="sub">${esc(b["Leírás"] || "")}</p>
+    <div class="tabs">${T.map(([k, t]) => `<a data-go="vall/${esc(b.ID)}/${k}" class="${tab === k ? "on" : ""}">${t}</a>`).join("")}</div>${body}`;
+}
+
+function vBeallitas() {
+  return `<h1>Beállítások</h1>
+  <div class="card" style="max-width:720px"><h3>Kapcsolat</h3><p class="small">Motor: <code>${esc(API.url === "demo" ? "bemutató adatok" : API.url)}</code><br>Google-fiók: ${esc(D.user || "–")}<br>Frissítve: ${esc(new Date(D.generated).toLocaleString("hu-HU"))}</p>
+    <div class="row"><button class="btn" id="sRe">↻ Frissítés</button><button class="btn" id="sTheme">🌓 Világos / sötét</button><button class="btn" id="sOut" style="color:var(--bad)">Kijelentkezés</button></div>
+    <h3 style="margin-top:18px">Árfolyam az összesítéshez</h3><div class="row"><label class="small">EUR <input id="rEUR" type="number" value="${RATE.EUR}" style="width:110px"></label><label class="small">USD <input id="rUSD" type="number" value="${RATE.USD}" style="width:110px"></label><button class="btn sm" id="rSave">Mentés</button></div>
+    <h3 style="margin-top:18px">Telefonra</h3><p class="small muted">iPhone: Safari → Megosztás → „Főképernyőhöz adás”. Android: Chrome menü → „Alkalmazás telepítése”. Így appként nyílik.</p>
+    <h3 style="margin-top:18px">Értesítések</h3><p class="small muted">Reggel 7-kor napi összefoglaló Telegramon és e-mailben; az események „Emlékeztető” perceinél külön Telegram-jelzés; a Google-naptár is emlékeztet.</p>
+    <button class="btn" id="sTest">Próba-értesítés küldése</button></div>`;
+}
+function afterBeallitas() {
+  $("#sRe").onclick = () => reload("Frissítve");
+  $("#sOut").onclick = () => { store.del("crm_url"); store.del("crm_key"); location.hash = ""; location.reload(); };
+  $("#sTheme").onclick = () => { const c = document.documentElement.getAttribute("data-theme"), n = c === "dark" ? "light" : c === "light" ? "" : "dark"; if (n) document.documentElement.setAttribute("data-theme", n); else document.documentElement.removeAttribute("data-theme"); store.set("crm_theme", n); };
+  $("#rSave").onclick = () => { RATE.EUR = +$("#rEUR").value || RATE.EUR; RATE.USD = +$("#rUSD").value || RATE.USD; store.set("crm_rate", JSON.stringify({ EUR: RATE.EUR, USD: RATE.USD })); toast("Mentve"); render(); };
+  $("#sTest").onclick = () => act({ action: "notify", text: "🔔 Próba-értesítés a Házi CRM-ből." }, "Elküldve");
+}
+function vMenu() {
+  return `<h1>Menü</h1><div class="grid g3">${NAV.map(([k, i, t]) => `<div class="card" data-go="${k}" style="cursor:pointer">${i} <b>${t}</b></div>`).join("")}</div>
+    <h2>Vállalkozások</h2><div class="grid g3">${(D["Vállalkozások"] || []).map(bizCard).join("")}<div class="card" data-go="vall/__uj" style="cursor:pointer">＋ Új vállalkozás</div></div>`;
+}
+
+function render() {
+  charts.forEach((c) => c.destroy()); charts = [];
+  renderNav();
+  const v = VIEW.v, M = $("#main");
+  const map = { ma: vMa, naptar: vNaptar, feladatok: () => vFeladatok(), penzugy: () => vPenzugy(), rendelesek: () => vRendelesek(), ugyfelek: () => vUgyfelek(), email: vEmail, beallitas: vBeallitas, vall: vVall, menu: vMenu };
+  M.innerHTML = (map[v] || vMa)();
+  if (API.url === "demo") M.insertAdjacentHTML("afterbegin", `<div class="card small" style="margin-bottom:14px;border-color:var(--warn)">Bemutató mód: minta adatok, semmi nem mentődik. A valódi rendszerhez add meg a motor címét és a kulcsot.</div>`);
+  bindCommon(M);
+  $$("[data-tf]", M).forEach((b) => b.onclick = () => { store.set("crm_tfilter", b.dataset.tf); render(); });
+  if (v === "naptar") afterNaptar();
+  if (v === "penzugy" || (v === "vall" && VIEW.b === "penzugy")) afterPenzugy();
+  if (["rendelesek", "ugyfelek"].includes(v) || (v === "vall" && ["rendelesek", "ugyfelek"].includes(VIEW.b))) afterSearch();
+  if (v === "email") afterEmail();
+  if (v === "beallitas") afterBeallitas();
+  window.scrollTo(0, 0);
+}
+
+/* ================= bemutató adatok ================= */
+let DEMO = null;
+function demoData() {
+  if (DEMO) return JSON.parse(JSON.stringify(DEMO));
+  const t = new Date(), d = (n) => ymd(new Date(t.getTime() + n * 864e5)), mon = TODAY().slice(0, 7);
+  DEMO = { generated: new Date().toISOString(), user: "bemutato@example.com",
+    "Vállalkozások": [
+      { ID: "nagyimesei", "Név": "Nagyi meséi", "Szín": "#466650", "Állapot": "aktív", "Leírás": "Kérdező könyv nagyszülőknek", "Weboldal": "https://nagyimesei.netlify.app", "Dashboard": "", "Repó": "ferzi3dprint/social-video-auto" },
+      { ID: "ferzi3d", "Név": "Ferzi 3D", "Szín": "#1f4e8c", "Állapot": "aktív", "Leírás": "3D-modellek és nyomtatás" },
+      { ID: "tozsde", "Név": "Tőzsde / Market Check", "Szín": "#8a5a00", "Állapot": "aktív", "Leírás": "Piaci összefoglaló" },
+      { ID: "tippmix", "Név": "Tippmix value bot", "Szín": "#7a2e8c", "Állapot": "aktív", "Leírás": "Value-fogadás szimulátor" },
+      { ID: "smartdrobe", "Név": "Smart Drobe", "Szín": "#9c3d2e", "Állapot": "tervezés", "Leírás": "Gardróbrendszer" }],
+    "Pénzmozgás": [
+      { ID: "P1", "Dátum": d(-3), "Vállalkozás": "ferzi3d", "Típus": "bevétel", "Kategória": "értékesítés", "Leírás": "Egyedi nyomtatás (minta)", "Összeg": 18000, "Pénznem": "HUF" },
+      { ID: "P2", "Dátum": d(-2), "Vállalkozás": "nagyimesei", "Típus": "kiadás", "Kategória": "előfizetés", "Leírás": "Hangszolgáltatás (minta)", "Összeg": 5, "Pénznem": "USD" },
+      { ID: "P3", "Dátum": d(-1), "Vállalkozás": "nagyimesei", "Típus": "kiadás", "Kategória": "hirdetés", "Leírás": "Meta-hirdetés (minta)", "Összeg": 3200, "Pénznem": "HUF" },
+      { ID: "P4", "Dátum": mon + "-01", "Vállalkozás": "ferzi3d", "Típus": "kiadás", "Kategória": "anyag", "Leírás": "Filament (minta)", "Összeg": 9900, "Pénznem": "HUF" }],
+    "Ismétlődő": [{ ID: "I1", "Vállalkozás": "nagyimesei", "Megnevezés": "Hangszolgáltatás", "Típus": "kiadás", "Összeg": 5, "Pénznem": "USD", "Gyakoriság": "havi", "Következő": d(20), "Aktív": "igen" }],
+    "Feladatok": [
+      { ID: "T1", "Vállalkozás": "nagyimesei", "Feladat": "Search Console hitelesítés", "Határidő": d(-1), "Prioritás": "magas", "Állapot": "nyitott", "Felelős": "Csongor" },
+      { ID: "T2", "Vállalkozás": "nagyimesei", "Feladat": "Decemberi hírlevél jóváhagyása", "Határidő": d(0), "Prioritás": "közepes", "Állapot": "nyitott", "Felelős": "Csongor" },
+      { ID: "T3", "Vállalkozás": "ferzi3d", "Feladat": "Netlify-token beállítása", "Határidő": d(3), "Prioritás": "közepes", "Állapot": "nyitott", "Felelős": "Csongor" }],
+    "Naptár": [
+      { ID: "N1", "Dátum": d(0), "Idő": "12:30", "Vállalkozás": "nagyimesei", "Típus": "poszt", "Cím": "Videó-poszt", "Ismétlés": "naponta" },
+      { ID: "N2", "Dátum": d(1), "Idő": "10:13", "Vállalkozás": "nagyimesei", "Típus": "cikk", "Cím": "Heti 2 SEO-cikk", "Ismétlés": "hetente" },
+      { ID: "N3", "Dátum": d(3), "Idő": "09:00", "Vállalkozás": "nagyimesei", "Típus": "ellenőrzés", "Cím": "Organikus összefoglaló" },
+      { ID: "N4", "Dátum": d(0), "Idő": "08:20", "Vállalkozás": "tozsde", "Típus": "jelentés", "Cím": "Reggeli piaci üzenet", "Ismétlés": "naponta" }],
+    "Ügyfelek": [{ ID: "U1", "Vállalkozás": "ferzi3d", "Név": "Minta Ügyfél", "E-mail": "minta@example.com", "Állapot": "vevő", "Forrás": "webshop" }],
+    "Rendelések": [{ ID: "R1", "Dátum": d(-3), "Vállalkozás": "ferzi3d", "Platform": "weboldal", "Ügyfél": "Minta Ügyfél", "E-mail": "minta@example.com", "Termék": "Egyedi tartó", "Összeg": 18000, "Állapot": "kész" }],
+    "Jegyzetek": [{ ID: "J1", "Dátum": d(0), "Vállalkozás": "nagyimesei", "Szöveg": "Idén nincs fizetett hirdetés, csak organikus." }],
+    "Mutatók": [{ ID: "M1", "Dátum": d(0), "Vállalkozás": "nagyimesei", "Kulcs": "Videómegtekintés", "Érték": 16015 }, { ID: "M2", "Dátum": d(0), "Vállalkozás": "nagyimesei", "Kulcs": "Látogató (30 nap)", "Érték": 80 }] };
+  return JSON.parse(JSON.stringify(DEMO));
+}
+function demoPost(b) {
+  const s = DEMO[b.sheet];
+  if (b.action === "add") s.push({ ID: "D" + Math.random().toString(36).slice(2, 7), ...b.row });
+  if (b.action === "update") { const r = s.find((x) => x.ID === b.id); Object.assign(r, b.changes); }
+  if (b.action === "delete") DEMO[b.sheet] = s.filter((x) => x.ID !== b.id);
+  return { ok: true };
+}
+
+/* ================= indulás ================= */
+(function start() {
+  const th = store.get("crm_theme"); if (th) document.documentElement.setAttribute("data-theme", th);
+  try { Object.assign(RATE, JSON.parse(store.get("crm_rate") || "{}")); } catch (e) {}
+  const u = store.get("crm_url"), k = store.get("crm_key");
+  if (u && k) { $("#lUrl").value = u; login(u, k, true).then(() => { if (!D) $("#login").classList.remove("hidden"); }); }
+  else $("#login").classList.remove("hidden");
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>
