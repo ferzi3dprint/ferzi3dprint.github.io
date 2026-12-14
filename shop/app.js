@@ -45,6 +45,21 @@
     else ("requestIdleCallback" in window ? requestIdleCallback(go, { timeout: 600 }) : setTimeout(go, 200));
   }
 
+  // ---------- YouTube shorts: kattintásra töltődik be a lejátszó (addig nincs YouTube-süti) ----------
+  $$(".shorts").forEach((sec) => {
+    const rail = $(".yt-rail", sec), step = () => rail.clientWidth * .85;
+    $(".yt-prev", sec)?.addEventListener("click", () => rail.scrollBy({ left: -step(), behavior: "smooth" }));
+    $(".yt-next", sec)?.addEventListener("click", () => rail.scrollBy({ left: step(), behavior: "smooth" }));
+    $$(".yt-b", sec).forEach((b) => b.addEventListener("click", () => {
+      if (b.querySelector("iframe")) return;
+      $$(".yt.on", sec).forEach((f) => { f.classList.remove("on"); f.querySelector("iframe")?.remove(); });
+      const f = document.createElement("iframe");
+      f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.id}?autoplay=1&playsinline=1&rel=0&modestbranding=1`;
+      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true; f.title = b.getAttribute("aria-label");
+      b.appendChild(f); b.closest(".yt").classList.add("on");
+    }));
+  });
+
   // ---------- nyomtatási kalkulátor ----------
   if ($("#calc")) import("./print3d.min.js").then((m) => m.initPrint(JSON.parse($("#pricing").textContent)));
 
