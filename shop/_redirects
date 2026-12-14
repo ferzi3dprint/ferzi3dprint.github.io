@@ -1,0 +1,10 @@
+# Rövid címek: bio-linkek, videóleírások (mérhető forrással)
+/tiktok   /?utm_source=tiktok&utm_medium=bio        302
+/insta    /?utm_source=instagram&utm_medium=bio     302
+/yt       /?utm_source=youtube&utm_medium=csatorna  302
+/fb       /?utm_source=facebook&utm_medium=oldal    302
+/cults    /?utm_source=cults3d&utm_medium=profil    302
+/mw       /?utm_source=makerworld&utm_medium=profil 302
+/github   /?utm_source=github&utm_medium=profil     302
+/ar       /nyomtatas.html?utm_source=rovid&utm_medium=link 302
+/*        /404.html                                 404

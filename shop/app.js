@@ -3,6 +3,38 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // ---------- mérés (RENDSZER.md 10. fejezet): események a rendelésfogadó Apps Scripten át a Sheet „Események” fülére ----------
+  const EP = document.documentElement.dataset.endpoint || "";
+  const SID = (() => { const r = Math.random().toString(36).slice(2, 10); try { let x = sessionStorage.getItem("fz_sid"); if (!x) { x = r; sessionStorage.setItem("fz_sid", x); } return x; } catch (e) { return r; } })();
+  const sentOnce = new Set();
+  const track = window.fzTrack = (event, detail = "", once = true) => {
+    if (once) { if (sentOnce.has(event)) return; sentOnce.add(event); }
+    if (!EP || /github\.io$|localhost|127\.0\.0\.1/.test(location.hostname)) return;
+    fetch(EP, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ kind: "event", session: SID, event, detail: String(detail).slice(0, 300), ts: new Date().toISOString(), page: location.pathname }) }).catch(() => {});
+  };
+  window.fzSession = SID;
+  track("page_view", document.referrer || "");
+  { const q = new URLSearchParams(location.search), u = ["source", "medium", "campaign"].map((k) => q.get("utm_" + k) ? `${k}=${encodeURIComponent(q.get("utm_" + k))}` : "").filter(Boolean).join("&");
+    if (u) track("source", u); }
+  const pageName = (location.pathname.split("/").pop() || "index.html").replace(".html", "") || "index";
+  track("view_" + pageName);
+  const isSeo = /^(3d-nyomtatas-|nagy-meretu|karbonszalas|sla-gyanta|tobbszinu|alkatreszpotlas|prototipusgyartas|egyedi-3d|automatizalas-|utmutato)/.test(pageName);
+  { let maxp = 0; addEventListener("scroll", () => { const h = document.documentElement.scrollHeight - innerHeight; if (h <= 0) return;
+      const p = Math.round(scrollY / h * 100); if (p > maxp) { maxp = p; [25, 50, 75, 100].forEach((m) => { if (p >= m) track("scroll_" + m); }); } }, { passive: true });
+    let vis = 0; setInterval(() => { if (document.visibilityState !== "visible") return; vis++; if ([10, 30, 60, 180].includes(vis)) track("time_" + vis + "s"); }, 1000);
+    if ("IntersectionObserver" in window) { const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { track("section_" + e.target.id); io.unobserve(e.target); } }), { rootMargin: "0px 0px -45% 0px" });
+      ["amit", "galeria", "szolgaltatasok", "folyamat", "kapcsolat"].forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); }); }
+    addEventListener("pagehide", () => track("leave", Math.round(performance.now() / 1000) + "s / " + maxp + "%"), { once: true });
+    document.addEventListener("click", (e) => { const a = e.target.closest("a[href]"); if (!a) return; const h = a.getAttribute("href");
+      if (/nyomtatas\.html/.test(h)) { track(isSeo ? "seo_cta" : "cta_upload", pageName); }
+      else if (/ajanlat\.html|tervezes\.html/.test(h)) track(isSeo ? "seo_cta" : "cta_quote", pageName);
+      if (a.classList.contains("mat-go")) track("mat_go", a.closest(".mat")?.dataset.name || "", false); });
+    $$("form").forEach((f) => f.addEventListener("focusin", () => track("form_start", f.getAttribute("name") || f.id || ""), { once: true }));
+    $$("#usef .chip").forEach((c) => c.addEventListener("click", () => track("mat_filter", c.dataset.u, false)));
+    $$("details.adv").forEach((d) => d.addEventListener("toggle", () => d.open && track("calc_adv")));
+  }
+
   // fejléc: görgetéskor tömör háttér
   const hdr = $(".hdr");
   const onScroll = () => hdr && hdr.classList.toggle("solid", scrollY > 20 || document.body.dataset.page !== "home");
@@ -56,7 +88,7 @@
       const f = document.createElement("iframe");
       f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.id}?autoplay=1&playsinline=1&rel=0&modestbranding=1`;
       f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true; f.title = b.getAttribute("aria-label");
-      b.appendChild(f); b.closest(".yt").classList.add("on");
+      b.appendChild(f); b.closest(".yt").classList.add("on"); track("video_play", b.dataset.id, false);
     }));
   });
 
@@ -72,7 +104,7 @@
     chipsG.forEach((c) => c.addEventListener("click", () => filt(c.dataset.g)));
     const g0 = new URLSearchParams(location.search).get("g"); if (g0) filt(g0);
     const show = (i) => { cur = (i + list.length) % list.length; lbImg.src = list[cur].dataset.full; };
-    figs.forEach((f) => f.addEventListener("click", () => { show(list.indexOf(f)); lb.classList.add("open"); }));
+    figs.forEach((f) => f.addEventListener("click", () => { show(list.indexOf(f)); lb.classList.add("open"); track("gallery_open"); }));
     $(".x", lb).addEventListener("click", () => lb.classList.remove("open"));
     $(".nx", lb).addEventListener("click", () => show(cur + 1)); $(".pv", lb).addEventListener("click", () => show(cur - 1));
     lb.addEventListener("click", (e) => { if (e.target === lb) lb.classList.remove("open"); });
@@ -141,12 +173,12 @@
         form.querySelectorAll("input[type=checkbox]").forEach((c) => { fields[c.name] = c.checked; });
         const fi = form.querySelector("input[type=file]"), f = fi && fi.files[0];
         if (f && f.size > 40 * 1048576) throw new Error("A fájl nagyobb 40 MB-nál – kérjük, tömörítsd, vagy írd meg, és küldünk feltöltő linket.");
-        const payload = { form: form.getAttribute("name"), fields, meta: ($("#calc") || {})._meta || {}, page: location.pathname,
+        const payload = { form: form.getAttribute("name"), fields, meta: ($("#calc") || {})._meta || {}, page: location.pathname, session: SID,
           file: f ? { name: f.name, mime: f.type || "application/octet-stream", data: await b64(f) } : null };
         const r = await fetch(ENDPOINT, { method: "POST", body: JSON.stringify(payload) });
         const j = await r.json();
         if (!j.ok) throw new Error(j.error === "email" ? "Kérjük, ellenőrizd az e-mail címet." : "");
-        form.reset(); say(`Köszönjük! Megkaptuk (azonosító: ${j.id}). Visszaigazolást küldtünk e-mailben, és hamarosan jelentkezünk.`);
+        track("form_send", form.getAttribute("name") || ""); form.reset(); say(`Köszönjük! Megkaptuk (azonosító: ${j.id}). Visszaigazolást küldtünk e-mailben, és hamarosan jelentkezünk.`);
       } catch (err) { say(err.message || "Hoppá, nem sikerült elküldeni. Kérjük, próbáld újra, vagy írj nekünk e-mailt."); }
       btn.disabled = false; btn.innerHTML = label;
     });

@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
+Disallow: /rendeles.html
 Sitemap: https://ferzi3d.netlify.app/sitemap.xml

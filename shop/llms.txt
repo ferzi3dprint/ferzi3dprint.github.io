@@ -1,0 +1,22 @@
+# Ferzi 3D
+
+> Mérnöki 3D-nyomtatás, 3D-tervezés, prototípusgyártás, automatizálás és mechatronika Magyarországon. Online árbecslés STL/3MF/OBJ feltöltéssel, országos szállítás, személyes átvétel Budapesten és Sopronban. Alapító: Ferenczi Csongor mechatronikai mérnök.
+
+- Technológiák: FDM (PLA, PETG, ABS, ASA, TPU és karbonszálas változataik), SLA-gyanta (standard, vízzel mosható, ABS-like, Tough/PA-like, hőálló).
+- Legnagyobb méret: egyszínű FDM 45 × 45 × 50 cm, többszínű FDM 26 × 26 × 26 cm, SLA 22,3 × 12,6 × 23 cm.
+- Árképzés: anyag + gépidő (FDM 1 200 Ft/óra, SLA 1 500 Ft/óra) + 1 500 Ft kezelési díj; legkisebb rendelés 3 000 Ft; sürgős gyártás +40%.
+- Átadás: személyesen Budapesten vagy Sopronban, Foxpost csomagautomata, GLS házhoz.
+- Élelmiszerrel érintkező tárgyat nem gyártunk.
+
+## Oldalak
+- [Főoldal](https://ferzi3d.netlify.app/)
+- [3D-nyomtatás online árbecsléssel](https://ferzi3d.netlify.app/nyomtatas.html)
+- [Anyagválasztó: melyik anyag mire jó](https://ferzi3d.netlify.app/anyagok.html)
+- [Szolgáltatások](https://ferzi3d.netlify.app/szolgaltatasok.html)
+- [Projektek (mechatronikai esettanulmányok)](https://ferzi3d.netlify.app/projektek.html)
+- [Gyakori kérdések](https://ferzi3d.netlify.app/gyik.html)
+- [Útmutatók](https://ferzi3d.netlify.app/utmutatok.html)
+- [3D-nyomtatás Budapest](https://ferzi3d.netlify.app/3d-nyomtatas-budapest.html)
+- [3D-nyomtatás Sopron](https://ferzi3d.netlify.app/3d-nyomtatas-sopron.html)
+- [Nagy méretű 3D-nyomtatás](https://ferzi3d.netlify.app/nagy-meretu-3d-nyomtatas.html)
+- [Impresszum](https://ferzi3d.netlify.app/impresszum.html)
