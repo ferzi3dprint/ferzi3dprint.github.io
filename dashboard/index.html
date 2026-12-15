@@ -42,6 +42,12 @@ input { font:inherit; width:100%; padding:10px; border-radius:8px; border:1px so
 #err { color:var(--critical); min-height:1.4em; margin-top:8px; }
 .plat { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
 .plat .card b { font-size:18px; } .soon { opacity:.6; }
+.funnel-row { display:grid; grid-template-columns:minmax(130px,220px) 1fr auto; gap:10px; align-items:center; margin:7px 0; font-size:14px; }
+.funnel-row .bar { height:22px; background:var(--surface-2); border-radius:6px; overflow:hidden; }
+.funnel-row .bar > span { display:block; height:100%; background:var(--s1); border-radius:6px; }
+.funnel-row .drop { font-size:12px; color:var(--critical); } .funnel-row.worst .bar > span { background:var(--critical); }
+.tip { border-left:4px solid var(--axis); } .tip.good { border-left-color:var(--s3); } .tip.bad { border-left-color:var(--critical); } .tip.trend { border-left-color:var(--s1); } .tip.info { border-left-color:var(--s4); }
+.cards2 { grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); }
 footer { margin:36px 0 24px; font-size:13px; color:var(--ink-2); } .hidden { display:none !important; }
 </style>
 </head>
@@ -66,6 +72,8 @@ footer { margin:36px 0 24px; font-size:13px; color:var(--ink-2); } .hidden { dis
   <h2>Összesítés</h2>
   <div class="grid tiles" id="tiles"></div>
 
+  <h2>Webshop: látogatók és ajánlatkérések</h2>
+  <div id="web"></div>
   <h2>Platformok</h2>
   <div class="plat" id="plat"></div>
 
@@ -134,7 +142,47 @@ function show() {
   }).join("") + `<div class="card tile"><div class="lbl">Modellek</div><div class="val">${cur.models}</div><div class="sub">Cults3D</div></div>`;
   $("plat").innerHTML = (DATA.platforms || []).map((p) => `<div class="card ${p.ready ? "" : "soon"}"><div class="muted">${esc(p.name)}</div>
     <b>${p.ready ? nf(p.views) + " 👁 · " + nf(p.downloads) + " ⬇️" : "hamarosan"}</b>${p.url ? `<div><a href="${esc(p.url)}" target="_blank" rel="noopener">profil ↗</a></div>` : ""}</div>`).join("");
-  drawTrend(); drawTable();
+  drawTrend(); drawTable(); renderWeb();
+}
+const pc = (x, d = 0) => x == null || isNaN(x) ? "–" : nf(x * 100, d) + "%";
+const wcharts = [];
+function wtable(el, cols, rows) {
+  el.innerHTML = "<thead><tr>" + cols.map((c) => `<th class="${c.num ? "num" : ""}">${c.t}</th>`).join("") + "</tr></thead><tbody>" +
+    rows.map((r) => "<tr>" + cols.map((c) => `<td class="${c.num ? "num" : ""}">${c.f ? c.f(r) : esc(r[c.k])}</td>`).join("") + "</tr>").join("") + "</tbody>";
+}
+function renderWeb() {
+  const box = $("web"), W = (DATA.web || []).filter(Boolean);
+  wcharts.splice(0).forEach((c) => c.destroy());
+  if (!W.length) { box.innerHTML = '<div class="card muted">A webshop mérése még nincs bekötve (FERZI_STATS_URL / FERZI_STATS_KEY secret), vagy még nem élesedett az oldal.</div>'; return; }
+  box.innerHTML = W.map((w, wi) => {
+    if (w.error) return `<div class="card muted">${esc(w.error)}</div>`;
+    const F = w.funnel, worst = F.slice(1).reduce((a, b) => (b.lost > a.lost ? b : a), F[1]), f = Object.fromEntries(F.map((x) => [x.key, x.n]));
+    const t = (l, v, sub = "") => `<div class="card tile"><div class="lbl">${l}</div><div class="val">${v}</div><div class="sub">${sub}</div></div>`;
+    const tiles = [t("👀 Látogatás", nf(w.visits), `elmúlt ${w.days} nap`), t("🧾 Ajánlatkérés / rendelés", nf(w.orders), w.conv != null ? "konverzió " + pc(w.conv, 1) : ""),
+      t("🏃 10 mp-en belül elment", pc(w.bounce), "visszafordulás"), t("📦 Modellt töltött fel", nf(w.leads), "kalkulátor"),
+      t("🎯 Ajánlatig jutott", nf(f.offer), w.visits ? pc(f.offer / w.visits) : ""), t("⏱ Medián idő", w.med_dur != null ? nf(w.med_dur) + " mp" : "–")].join("");
+    const funnel = F.map((x, i) => `<div class="funnel-row ${x === worst && x.lost ? "worst" : ""}"><div>${esc(x.label)}</div><div class="bar"><span style="width:${Math.max(1, 100 * x.pct_all)}%"></span></div>
+      <div style="text-align:right">${nf(x.n)} <span class="muted">(${pc(x.pct_all)})</span>${i && x.lost ? `<div class="drop">−${nf(x.lost)} · ${pc(1 - x.pct_prev)} kiesett</div>` : ""}</div></div>`).join("");
+    return `<div class="muted" style="margin-bottom:8px">${esc(w.url || "")}</div><div class="grid tiles">${tiles}</div>
+      <div class="grid" style="margin-top:12px">${(w.insights || []).map((x) => `<div class="card tip ${x.type}">${esc(x.text)}</div>`).join("")}</div>
+      <div class="grid cards2" style="margin-top:12px"><div class="card"><h3>Hol esnek ki? (tölcsér)</h3>${funnel}</div>
+        <div class="card"><h3>Látogatás és ajánlatkérés naponta</h3><div class="chart-box"><canvas id="wDay${wi}"></canvas></div></div></div>
+      <div class="card" style="margin-top:12px"><h3>Honnan jönnek?</h3><div class="table-wrap"><table id="wSrc${wi}"></table></div></div>
+      <div class="card" style="margin-top:12px"><h3>Melyik oldalra érkeznek? (főoldal, témaoldalak, útmutatók)</h3><div class="table-wrap"><table id="wLand${wi}"></table></div></div>
+      <div class="card" style="margin-top:12px"><h3>Mit csinálnak az oldalon?</h3><div class="table-wrap"><table id="wAct${wi}"></table></div></div>`;
+  }).join("");
+  W.forEach((w, wi) => { if (w.error) return; const D = w.daily;
+    wcharts.push(new Chart($("wDay" + wi), { data: { labels: D.map((d) => d.date.slice(5).replace("-", ".")), datasets: [
+      { type: "bar", label: "Látogatás", data: D.map((d) => d.visits), backgroundColor: css("--s1") },
+      { type: "line", label: "Ajánlatig jutott", data: D.map((d) => d.offer), borderColor: css("--s3"), backgroundColor: css("--s3"), pointRadius: 2, tension: .25 },
+      { type: "line", label: "Ajánlatkérés", data: D.map((d) => d.orders), borderColor: css("--s2"), backgroundColor: css("--s2"), pointRadius: 3, tension: .25 }] },
+      options: { maintainAspectRatio: false, interaction: { mode: "index", intersect: false }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } }));
+    wtable($("wSrc" + wi), [{ t: "Forrás", k: "src" }, { t: "Látogatás", num: 1, f: (r) => nf(r.n) }, { t: "Maradt 10 mp+", num: 1, f: (r) => pc(r.stayed) },
+      { t: "Ajánlatig", num: 1, f: (r) => pc(r.offer) }, { t: "Űrlap", num: 1, f: (r) => nf(r.form) }, { t: "Kérés", num: 1, f: (r) => nf(r.orders) }], w.sources || []);
+    wtable($("wLand" + wi), [{ t: "Belépő oldal", f: (r) => esc(r.page === "/" ? "Főoldal" : r.page) }, { t: "Látogatás", num: 1, f: (r) => nf(r.n) },
+      { t: "ebből keresőből", num: 1, f: (r) => nf(r.search) }, { t: "Ajánlatig", num: 1, f: (r) => pc(r.offer) }, { t: "Kérés", num: 1, f: (r) => nf(r.orders) }], w.landings || []);
+    wtable($("wAct" + wi), [{ t: "Művelet", k: "label" }, { t: "Látogató", num: 1, f: (r) => nf(r.n) }, { t: "Arány", num: 1, f: (r) => pc(r.pct) }], w.actions || []);
+  });
 }
 function drawTrend() {
   Chart.defaults.color = css("--ink-2"); Chart.defaults.borderColor = css("--grid");
