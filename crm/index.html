@@ -189,6 +189,11 @@ function fixedMonthly(bizId) { return (D["Ismétlődő"] || []).filter((r) => St
   .reduce((s, r) => s + (r["Típus"] === "bevétel" ? -1 : 1) * huf(r) / (r["Gyakoriság"] === "éves" ? 12 : 1), 0); }
 function openTasks(bizId) { return (D["Feladatok"] || []).filter((t) => t["Állapot"] !== "kész" && (!bizId || t["Vállalkozás"] === bizId))
   .sort((a, b) => (dOf(a["Határidő"]) || "9999").localeCompare(dOf(b["Határidő"]) || "9999")); }
+function dashList(b) {   // „Címke | https://…” soronként (vagy ; elválasztva); csak URL is jó
+  return String((b && b["Dashboard"]) || "").split(/\n|;/).map((x) => x.trim()).filter(Boolean).map((x, i) => {
+    const m = x.match(/^(.*?)\s*\|\s*(https?:\/\/\S+)$/); return m ? { label: m[1] || "Dashboard", url: m[2] } : { label: i ? "Dashboard " + (i + 1) : "Dashboard", url: x };
+  }).filter((d) => /^https?:\/\//.test(d.url));
+}
 function latestMetrics(bizId) { const m = {}; (D["Mutatók"] || []).filter((r) => r["Vállalkozás"] === bizId).forEach((r) => { if (!m[r["Kulcs"]] || dOf(r["Dátum"]) >= m[r["Kulcs"]].d) m[r["Kulcs"]] = { v: r["Érték"], d: dOf(r["Dátum"]) }; }); return m; }
 
 /* ================= komponensek ================= */
@@ -223,7 +228,7 @@ const FORMS = {
   "Ügyfelek": [["Név", "text"], ["E-mail", "email"], ["Telefon", "text"], ["Vállalkozás", "biz"], ["Forrás", "text"], ["Állapot", ["érdeklődő", "előrendelő", "vevő", "partner", "inaktív"]], ["Címkék", "text"], ["Megjegyzés", "area"]],
   "Rendelések": [["Dátum", "date"], ["Vállalkozás", "biz"], ["Platform", ["weboldal", "Cults3D", "MakerWorld", "Etsy", "személyes", "egyéb"]], ["Ügyfél", "text"], ["E-mail", "email"], ["Termék", "text"], ["Összeg", "number"], ["Állapot", ["új", "előrendelés", "fizetve", "gyártás", "postázva", "kész", "lemondva"]], ["Megjegyzés", "area"]],
   "Jegyzetek": [["Vállalkozás", "biz"], ["Szöveg", "area"]],
-  "Vállalkozások": [["Név", "text"], ["ID", "text", "rövid azonosító, pl. smartdrobe"], ["Szín", "color"], ["Állapot", ["aktív", "tervezés", "szünetel", "lezárt"]], ["Leírás", "text"], ["Weboldal", "url"], ["Dashboard", "url"], ["Repó", "text"], ["E-mail", "email"], ["Megjegyzés", "area"]],
+  "Vállalkozások": [["Név", "text"], ["ID", "text", "rövid azonosító, pl. smartdrobe"], ["Szín", "color"], ["Állapot", ["aktív", "tervezés", "szünetel", "lezárt"]], ["Leírás", "text"], ["Weboldal", "url"], ["Dashboard", "area", "soronként: Címke | https://… (több dashboard is lehet)"], ["Repó", "text"], ["E-mail", "email"], ["Megjegyzés", "area"]],
 };
 function field([k, t, ph], v) {
   const id = "f_" + k.replace(/\W/g, "_");
@@ -254,6 +259,15 @@ function form(sheet, row = {}) {
 let _cf = 0; function confirmLite() { const n = Date.now(); if (n - _cf < 3000) return true; _cf = n; toast("A törléshez nyomd meg még egyszer"); return false; }
 
 /* ================= nézetek ================= */
+function kimutatasok() {   // minden vállalkozás: dashboardok + a legfrissebb mutatók (a gyűjtőkből)
+  const rows = (D["Vállalkozások"] || []).map((b) => {
+    const met = Object.entries(latestMetrics(b.ID)), ds = dashList(b);
+    if (!met.length && !ds.length) return "";
+    return `<div class="it" style="display:block"><div class="row" style="gap:8px;align-items:center"><span class="dot" style="background:${esc(b["Szín"] || "#888")}"></span><b data-go="vall/${esc(b.ID)}" style="cursor:pointer">${esc(b["Név"])}</b><span class="sp"></span>${ds.map((d) => `<a class="btn sm" href="${esc(d.url)}" target="_blank" rel="noopener">📊 ${esc(d.label)}</a>`).join("")}</div>
+      ${met.length ? `<div class="small muted" style="margin-top:4px;line-height:1.7">${met.slice(0, 6).map(([k, v]) => `${esc(k)}: <b style="color:var(--ink)">${esc(typeof v.v === "number" ? nf(v.v) : v.v)}</b>`).join(" · ")}</div>` : ""}</div>`;
+  }).join("");
+  return rows ? `<div class="card" style="margin-top:12px"><h3>📊 Dashboardok és kimutatások</h3><div class="list">${rows}</div></div>` : "";
+}
 function vMa() {
   const t0 = TODAY(), mon = t0.slice(0, 7), m = money(mon), fx = fixedMonthly();
   const late = openTasks().filter((t) => dOf(t["Határidő"]) && dOf(t["Határidő"]) < t0), today = openTasks().filter((t) => dOf(t["Határidő"]) === t0);
@@ -266,6 +280,7 @@ function vMa() {
     ${tile("Egyenleg (e hónap)", ft(m.bal), "", m.bal >= 0 ? "pos" : "neg")}${tile("Nyitott feladat", nf(openTasks().length), late.length ? `<span class="late">${late.length} lejárt</span>` : "egy sem lejárt")}
     ${tile("Rendelés (e hónap)", nf(orders.length), ft(orders.reduce((s, r) => s + (+r["Összeg"] || 0), 0)))}
   </div>
+  ${kimutatasok()}
   <div class="grid g2" style="margin-top:12px">
     <div class="card"><div class="row"><h3>📅 Ma</h3><span class="sp"></span><button class="btn sm" data-new="Naptár">＋ Esemény</button></div>${evList(eventsOn(t0))}</div>
     <div class="card"><div class="row"><h3>✅ Teendők</h3><span class="sp"></span><button class="btn sm" data-new="Feladatok">＋ Feladat</button></div>${taskList([...late, ...today].length ? [...late, ...today] : openTasks().slice(0, 6))}</div>
@@ -401,9 +416,9 @@ function vVall() {
     const up = []; for (let i = 0; i <= 30; i++) { const d = ymd(new Date(Date.now() + i * 864e5)); eventsOn(d, b.ID).filter((e) => !["naponta"].includes(e["Ismétlés"])).forEach((e) => up.push({ ...e, _d: d })); }
     body = `<div class="grid g4">${tile("Bevétel (e hónap)", ft(m.inc), "", "pos")}${tile("Kiadás (e hónap)", ft(m.exp), "", "neg")}${tile("Nyitott feladat", nf(openTasks(b.ID).length))}${tile("Rendelés összesen", nf((D["Rendelések"] || []).filter((r) => r["Vállalkozás"] === b.ID).length))}
       ${Object.entries(met).map(([k, v]) => tile(esc(k), esc(v.v), v.d)).join("")}</div>
-      <div class="card links" style="margin-top:12px"><h3>Gyorslinkek</h3>${b["Dashboard"] ? `<a class="btn" href="${esc(b["Dashboard"])}" target="_blank" rel="noopener">📊 Dashboard</a>` : ""}${b["Weboldal"] ? `<a class="btn" href="${esc(b["Weboldal"])}" target="_blank" rel="noopener">🌐 Weboldal</a>` : ""}${b["Repó"] ? `<a class="btn" href="https://github.com/${esc(b["Repó"])}" target="_blank" rel="noopener">🛠 GitHub</a>` : ""}<button class="btn" data-edit="Vállalkozások|${esc(b.ID)}">✎ Adatok szerkesztése</button>
+      <div class="card links" style="margin-top:12px"><h3>Gyorslinkek</h3>${dashList(b).map((d) => `<a class="btn" href="${esc(d.url)}" target="_blank" rel="noopener">📊 ${esc(d.label)}</a>`).join("")}${b["Weboldal"] ? `<a class="btn" href="${esc(b["Weboldal"])}" target="_blank" rel="noopener">🌐 Weboldal</a>` : ""}${b["Repó"] ? `<a class="btn" href="https://github.com/${esc(b["Repó"])}" target="_blank" rel="noopener">🛠 GitHub</a>` : ""}<button class="btn" data-edit="Vállalkozások|${esc(b.ID)}">✎ Adatok szerkesztése</button>
       ${b["Megjegyzés"] ? `<p class="small muted">${esc(b["Megjegyzés"])}</p>` : ""}</div>
-      ${b["Dashboard"] ? `<div class="card" style="margin-top:12px;padding:0;overflow:hidden"><iframe src="${esc(b["Dashboard"])}" style="width:100%;height:70vh;border:0" loading="lazy" title="Dashboard"></iframe></div>` : ""}
+      ${dashList(b).length ? `<div class="card" style="margin-top:12px;padding:0;overflow:hidden">${dashList(b).length > 1 ? `<div class="tabs" style="margin:0;padding:6px 10px 0">${dashList(b).map((d, i) => `<a data-dash="${esc(d.url)}" class="${i ? "" : "on"}">${esc(d.label)}</a>`).join("")}</div>` : ""}<iframe id="dashFrame" src="${esc(dashList(b)[0].url)}" style="width:100%;height:75vh;border:0" loading="lazy" title="Dashboard"></iframe></div>` : ""}
       <div class="grid g2" style="margin-top:12px"><div class="card"><h3>Teendők</h3>${taskList(openTasks(b.ID).slice(0, 8), false)}</div><div class="card"><h3>Következő 30 nap</h3>${up.length ? `<div class="list">${up.slice(0, 10).map((e) => `<div class="it"><div class="t">${esc(e["Cím"])}<div class="m">${e._d} ${tOf(e["Idő"])}</div></div></div>`).join("")}</div>` : `<p class="muted small">Nincs esemény.</p>`}</div></div>`;
   } else if (tab === "feladatok") body = vFeladatok(b.ID);
   else if (tab === "naptar") { const es = (D["Naptár"] || []).filter((e) => e["Vállalkozás"] === b.ID).sort((x, y) => dOf(x["Dátum"]).localeCompare(dOf(y["Dátum"])));
@@ -473,6 +488,7 @@ function render() {
   if (["rendelesek", "ugyfelek"].includes(v) || (v === "vall" && ["rendelesek", "ugyfelek"].includes(VIEW.b))) afterSearch();
   if (v === "email") afterEmail();
   if (v === "beallitas") afterBeallitas();
+  $$("[data-dash]", M).forEach((a) => a.onclick = () => { $("#dashFrame").src = a.dataset.dash; $$("[data-dash]", M).forEach((x) => x.classList.toggle("on", x === a)); });
   window.scrollTo(0, 0);
 }
 
@@ -483,7 +499,7 @@ function demoData() {
   const t = new Date(), d = (n) => ymd(new Date(t.getTime() + n * 864e5)), mon = TODAY().slice(0, 7);
   DEMO = { generated: new Date().toISOString(), user: "bemutato@example.com",
     "Vállalkozások": [
-      { ID: "nagyimesei", "Név": "Nagyi meséi", "Szín": "#466650", "Állapot": "aktív", "Leírás": "Kérdező könyv nagyszülőknek", "Weboldal": "https://nagyimesei.netlify.app", "Dashboard": "", "Repó": "ferzi3dprint/social-video-auto" },
+      { ID: "nagyimesei", "Név": "Nagyi meséi", "Szín": "#466650", "Állapot": "aktív", "Leírás": "Kérdező könyv nagyszülőknek", "Weboldal": "https://nagyimesei.netlify.app", "Dashboard": "Videók + weboldal | https://ferzi3dprint.github.io/social-video-auto/", "Repó": "ferzi3dprint/social-video-auto" },
       { ID: "ferzi3d", "Név": "Ferzi 3D", "Szín": "#1f4e8c", "Állapot": "aktív", "Leírás": "3D-modellek és nyomtatás" },
       { ID: "tozsde", "Név": "Tőzsde / Market Check", "Szín": "#8a5a00", "Állapot": "aktív", "Leírás": "Piaci összefoglaló" },
       { ID: "tippmix", "Név": "Tippmix value bot", "Szín": "#7a2e8c", "Állapot": "aktív", "Leírás": "Value-fogadás szimulátor" },
