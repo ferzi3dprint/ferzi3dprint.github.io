@@ -509,3 +509,30 @@ body[data-page="home"] .notice{position:fixed;left:0;right:0;top:0;margin-top:72
 @media (max-width:640px){.notice{font-size:12.5px;padding:7px 0}.notice .nm{display:none}}
 
 .nw{white-space:nowrap}
+/* ---- egységes stúdió-csempék (főoldal) ---- */
+.cat.studio .ph{background:radial-gradient(120% 95% at 50% 46%,#1a3470 0%,#0b1630 42%,#03050c 100%)}
+.cat.studio .ph img{object-fit:contain;filter:none}
+.cat.studio:hover .ph img{transform:scale(1.04);filter:none}
+.cat.studio .ph::after{background:none}
+.ph-ic{position:absolute;inset:0;display:grid;place-items:center;color:#cfe0ff}
+.ph-ic svg{filter:drop-shadow(0 0 18px rgba(90,140,255,.45))}
+.ph-ic svg *{stroke-dasharray:80;stroke-dashoffset:80;transition:stroke-dashoffset 1.6s var(--ease)}
+.cat.in .ph-ic svg *{stroke-dashoffset:0}
+.cat:hover .ph-ic svg{animation:icfloat 2.4s ease-in-out infinite}
+@keyframes icfloat{50%{transform:translateY(-6px) rotate(-3deg)}}
+/* ---- „Mit szeretnél?” választó ---- */
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.pk{position:relative;padding:28px 26px 30px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);transition:border-color .3s,transform .45s var(--ease)}
+.pk:hover{border-color:var(--lime);transform:translateY(-4px)}
+.pk .n{font:700 13px/1 var(--display);color:var(--lime);letter-spacing:.08em}
+.pk h3{font:700 20px/1.2 var(--display);margin:14px 0 8px;letter-spacing:-.01em}
+.pk p{margin:0;color:var(--ink2);font-size:14.5px}
+.pk .go{position:absolute;right:20px;top:22px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--lime);color:var(--on-lime);transition:transform .4s var(--ease)}
+.pk:hover .go{transform:translateX(4px)}
+@media (max-width:900px){.pick{grid-template-columns:1fr}}
+/* ---- szolgáltatás-ikonok: egységes, egyszerű animáció mindegyik kártyán ---- */
+.svc .ic svg *{stroke-dasharray:80;stroke-dashoffset:80;transition:stroke-dashoffset 1.4s var(--ease) .15s}
+.svc.in .ic svg *,.svc:not(.rv) .ic svg *{stroke-dashoffset:0}
+.svc .ic{transition:transform .45s var(--ease),background .3s,border-color .3s}
+.svc:hover .ic{transform:translateY(-3px) rotate(-6deg);background:rgba(200,255,80,.08);border-color:var(--lime)}
+@media (prefers-reduced-motion:reduce){.ph-ic svg *,.svc .ic svg *{stroke-dasharray:none;stroke-dashoffset:0;transition:none}.cat:hover .ph-ic svg{animation:none}}
