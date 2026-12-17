@@ -445,13 +445,23 @@ input[type=range]{width:100%;accent-color:#F4F4F1}
 .mtab thead th{color:var(--ink2);font-weight:700;vertical-align:bottom}
 .dot{display:inline-block;width:46px;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--ink) calc(var(--v)*20%),rgba(255,255,255,.1) 0)}
 /* ---------- projektek (esettanulmányok) ---------- */
-.cs-list{display:grid;gap:110px;padding:40px 0 60px}
+.cs-list{display:grid;gap:110px;padding-top:40px;padding-bottom:60px}
 .cs{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:start}
 .cs:nth-child(even) .cs-media{order:2}
-.cs-media{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;position:sticky;top:96px}
-.cs-media figure{margin:0;border-radius:14px;overflow:hidden;aspect-ratio:1;background:#141416}
-.cs-media figure:first-child{grid-column:1/-1;aspect-ratio:4/3}
-.cs-media img{width:100%;height:100%;object-fit:cover}
+.cs-media{position:sticky;top:96px;min-width:0}
+.cs>*{min-width:0}
+.album{position:relative;border-radius:var(--r);overflow:hidden;background:#141416;border:1px solid var(--line)}
+.al-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.al-track::-webkit-scrollbar{display:none}
+.al-track figure{flex:0 0 100%;margin:0;aspect-ratio:1/1;scroll-snap-align:center}
+.al-track img{width:100%;height:100%;object-fit:cover;display:block}
+.al-btn{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;background:rgba(9,9,10,.6);backdrop-filter:blur(6px);color:#fff;font:600 24px/1 var(--body);cursor:pointer;display:grid;place-items:center}
+.al-prev{left:12px}.al-next{right:12px}
+.al-count{position:absolute;top:12px;right:12px;font:700 12px/1 var(--body);letter-spacing:.08em;padding:7px 10px;border-radius:99px;background:rgba(9,9,10,.6);backdrop-filter:blur(6px)}
+.al-dots{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:6px}
+.al-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45);transition:width .3s,background .3s}
+.al-dots i.on{width:20px;border-radius:99px;background:#fff}
+@media (hover:none){.al-btn{display:none}}
 .cs-body h2{font:700 clamp(30px,3.6vw,50px)/1.05 var(--display);margin:12px 0 12px}
 .cs-body .lead{font-size:19px;color:var(--ink2);margin:0 0 26px}
 .cs-body h3{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);margin:24px 0 6px}

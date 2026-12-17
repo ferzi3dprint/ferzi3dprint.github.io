@@ -191,3 +191,13 @@
     });
   });
 })();
+// projekt-albumok: lapozás gombbal, húzással, számláló + pöttyök
+document.querySelectorAll(".album").forEach((al) => {
+  const tr = al.querySelector(".al-track"), n = +al.dataset.n, cnt = al.querySelector(".al-count"), dots = al.querySelectorAll(".al-dots i");
+  if (n < 2) return;
+  const cur = () => Math.round(tr.scrollLeft / tr.clientWidth);
+  const go = (i) => tr.scrollTo({ left: ((i + n) % n) * tr.clientWidth, behavior: "smooth" });
+  al.querySelector(".al-prev").addEventListener("click", () => go(cur() - 1));
+  al.querySelector(".al-next").addEventListener("click", () => go(cur() + 1));
+  tr.addEventListener("scroll", () => { const i = cur(); cnt.textContent = `${i + 1} / ${n}`; dots.forEach((d, j) => d.classList.toggle("on", j === i)); }, { passive: true });
+});
