@@ -72,9 +72,16 @@
     };
     addEventListener("scroll", upd, { passive: true }); upd();
     const gl = (() => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; } })();
-    const go = () => import("./hero3d.min.js").then((m) => m.startHero($("#gear"), () => prog)).catch(() => h3.classList.add("nogl"));
-    if (!gl) h3.classList.add("nogl");
-    else ("requestIdleCallback" in window ? requestIdleCallback(go, { timeout: 600 }) : setTimeout(go, 200));
+    // A 3D-s bolygómű (526 KB) csak az első érintés/görgetés/egérmozdulat után töltődik be: addig az állókép látszik,
+    // így az oldal azonnal kész és gyors (mobilon is), a 3D pedig akkor indul, amikor a látogató már ott van.
+    let started = false;
+    const EV = ["pointermove", "pointerdown", "touchstart", "scroll", "keydown", "wheel"];
+    const go = () => {
+      if (started) return; started = true; EV.forEach((e) => removeEventListener(e, go));
+      import("./hero3d.min.js").then((m) => { m.startHero($("#gear"), () => prog); h3.classList.add("gl-on"); }).catch(() => h3.classList.add("nogl"));
+    };
+    if (!gl || matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData) h3.classList.add("nogl");
+    else EV.forEach((e) => addEventListener(e, go, { passive: true, once: true }));
   }
 
   // ---------- YouTube shorts: kattintásra töltődik be a lejátszó (addig nincs YouTube-süti) ----------
