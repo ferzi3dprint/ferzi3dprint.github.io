@@ -512,12 +512,12 @@ body[data-page="home"] .notice{position:fixed;left:0;right:0;top:0;margin-top:72
 
 .nw{white-space:nowrap}
 /* ---- egységes stúdió-csempék (főoldal) ---- */
-.cat.studio .ph{background:radial-gradient(120% 100% at 50% 46%,#104a56 0%,#0a2b33 40%,#020608 100%)}
+.cat.studio .ph{background:radial-gradient(120% 100% at 50% 46%,#3a3e44 0%,#1d1f23 40%,#070809 100%)}
 .cat.studio .ph img{object-fit:contain;filter:none}
 .cat.studio:hover .ph img{transform:scale(1.04);filter:none}
 .cat.studio .ph::after{background:none}
-.ph-ic{position:absolute;inset:0;display:grid;place-items:center;color:#cff3f6}
-.ph-ic svg{filter:drop-shadow(0 0 18px rgba(60,190,205,.45))}
+.ph-ic{position:absolute;inset:0;display:grid;place-items:center;color:#eef1f5}
+.ph-ic svg{filter:drop-shadow(0 0 18px rgba(200,210,225,.35))}
 .ph-ic svg *{stroke-dasharray:80;stroke-dashoffset:80;transition:stroke-dashoffset 1.6s var(--ease)}
 .cat.in .ph-ic svg *{stroke-dashoffset:0}
 .cat:hover .ph-ic svg{animation:icfloat 2.4s ease-in-out infinite}
