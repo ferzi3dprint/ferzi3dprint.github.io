@@ -134,27 +134,40 @@
     addEventListener("load", () => { setH(); move(); }); setH(); move();
   }
 
-  // ---------- katalógus: szűrés, keresés, rendezés ----------
+  // ---------- katalógus: kategória (ugrás), keresés, rendezés, lapozás ----------
   const grid = $("#catalog");
   if (grid) {
-    const cards = $$(".card", grid), chips = $$(".chip"), q = $("#q"), sort = $("#sort"), empty = $("#empty");
-    let cat = new URLSearchParams(location.search).get("k") || "all";
-    const apply = () => {
-      const s = (q.value || "").trim().toLowerCase();
-      let vis = 0;
-      cards.forEach((c) => {
-        const ok = (cat === "all" || c.dataset.cat === cat) && (!s || c.dataset.q.includes(s));
-        c.hidden = !ok; vis += ok;
-      });
-      empty.hidden = vis > 0;
-      chips.forEach((c) => c.setAttribute("aria-pressed", c.dataset.cat === cat));
+    const cards = $$(".card", grid), chips = $$(".cat-chips .chip"), q = $("#q"), sort = $("#sort"), empty = $("#empty"), pager = $("#pager"), count = $("#count");
+    const per = +grid.dataset.per || 12, P0 = new URLSearchParams(location.search);
+    let cat = P0.get("k") || "all", pg = Math.max(1, +P0.get("p") || 1);
+    if (P0.get("q")) q.value = P0.get("q");
+    if (P0.get("s")) sort.value = P0.get("s");
+    const fold = (x) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const apply = (scroll) => {
+      const s = fold((q.value || "").trim()), words = s.split(/\s+/).filter(Boolean);
       const key = sort.value;
-      [...cards].sort((a, b) => key === "name" ? a.dataset.name.localeCompare(b.dataset.name, "hu") : key === "new" ? b.dataset.date.localeCompare(a.dataset.date) : b.dataset.pop - a.dataset.pop)
-        .forEach((c) => grid.appendChild(c));
-      const u = new URL(location); cat === "all" ? u.searchParams.delete("k") : u.searchParams.set("k", cat); history.replaceState(null, "", u);
+      const list = [...cards].sort((a, b) => key === "name" ? a.dataset.name.localeCompare(b.dataset.name, T("hu", "en")) : key === "new" ? (b.dataset.date || "").localeCompare(a.dataset.date || "") : b.dataset.pop - a.dataset.pop);
+      list.forEach((c) => grid.appendChild(c));
+      const hit = list.filter((c) => (cat === "all" || c.dataset.cat.split(" ").includes(cat)) && words.every((w) => fold(c.dataset.q).includes(w)));
+      const pages = Math.max(1, Math.ceil(hit.length / per)); pg = Math.min(pg, pages);
+      cards.forEach((c) => (c.hidden = true));
+      hit.slice((pg - 1) * per, pg * per).forEach((c) => (c.hidden = false));
+      empty.hidden = hit.length > 0;
+      chips.forEach((c) => { c.setAttribute("aria-pressed", c.dataset.cat === cat); if (c.dataset.cat === cat && c.parentNode.scrollWidth > c.parentNode.clientWidth) c.parentNode.scrollTo({ left: c.offsetLeft - 20, behavior: "smooth" }); });
+      count.textContent = hit.length ? T(`${hit.length} modell` + (pages > 1 ? ` · ${pg}. oldal / ${pages}` : ""), `${hit.length} model${hit.length > 1 ? "s" : ""}` + (pages > 1 ? ` · page ${pg} of ${pages}` : "")) : "";
+      pager.innerHTML = pages < 2 ? "" : `<button type="button" data-p="${pg - 1}" ${pg === 1 ? "disabled" : ""} aria-label="${T("Előző oldal", "Previous page")}">‹</button>` +
+        Array.from({ length: pages }, (_, i) => `<button type="button" data-p="${i + 1}"${i + 1 === pg ? ' aria-current="page"' : ""}>${i + 1}</button>`).join("") +
+        `<button type="button" data-p="${pg + 1}" ${pg === pages ? "disabled" : ""} aria-label="${T("Következő oldal", "Next page")}">›</button>`;
+      const u = new URL(location);
+      [["k", cat === "all" ? "" : cat], ["q", q.value.trim()], ["s", key === "new" ? "" : key], ["p", pg > 1 ? pg : ""]].forEach(([k, v]) => (v ? u.searchParams.set(k, v) : u.searchParams.delete(k)));
+      history.replaceState(null, "", u);
+      if (scroll) $(".cat-tools").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
     };
-    chips.forEach((c) => c.addEventListener("click", () => { cat = c.dataset.cat; apply(); }));
-    q.addEventListener("input", apply); sort.addEventListener("change", apply); apply();
+    chips.forEach((c) => c.addEventListener("click", () => { cat = c.dataset.cat; pg = 1; apply(true); track("catalog_cat", cat, false); }));
+    let tq; q.addEventListener("input", () => { pg = 1; apply(); clearTimeout(tq); tq = setTimeout(() => q.value.trim() && track("catalog_search", q.value.trim(), false), 1200); });
+    sort.addEventListener("change", () => { pg = 1; apply(); });
+    pager.addEventListener("click", (e) => { const b = e.target.closest("button[data-p]"); if (!b || b.disabled) return; pg = +b.dataset.p; apply(true); });
+    apply();
   }
 
   // ---------- termékgaléria ----------
