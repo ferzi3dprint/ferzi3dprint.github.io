@@ -77,6 +77,9 @@ footer { margin:36px 0 24px; font-size:13px; color:var(--ink-2); } .hidden { dis
   <h2>Platformok</h2>
   <div class="plat" id="plat"></div>
 
+  <h2>Videók – mi működik?</h2>
+  <div id="video"></div>
+
   <h2>Trend</h2>
   <div class="chips" id="metricChips">
     <button data-m="views" aria-pressed="true">Megtekintés</button>
@@ -94,7 +97,7 @@ footer { margin:36px 0 24px; font-size:13px; color:var(--ink-2); } .hidden { dis
   </div>
   <div class="card table-wrap"><table id="models"></table></div>
 
-  <footer>Forrás: Cults3D API (napi pillanatkép). MakerWorld, Printables, videók és webshop később kerülnek ide.</footer>
+  <footer>Forrás: Cults3D API (napi pillanatkép), Upload-Post videó-analitika (social-video-auto), webshop eseménynapló. MakerWorld, Printables később.</footer>
 </div>
 
 <script>
@@ -142,7 +145,27 @@ function show() {
   }).join("") + `<div class="card tile"><div class="lbl">Modellek</div><div class="val">${cur.models}</div><div class="sub">Cults3D</div></div>`;
   $("plat").innerHTML = (DATA.platforms || []).map((p) => `<div class="card ${p.ready ? "" : "soon"}"><div class="muted">${esc(p.name)}</div>
     <b>${p.ready ? nf(p.views) + " 👁 · " + nf(p.downloads) + " ⬇️" : "hamarosan"}</b>${p.url ? `<div><a href="${esc(p.url)}" target="_blank" rel="noopener">profil ↗</a></div>` : ""}</div>`).join("");
-  drawTrend(); drawTable(); renderWeb();
+  drawTrend(); drawTable(); renderWeb(); renderVideo();
+}
+const PL = { instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok", youtube: "YouTube" };
+function renderVideo() {
+  const box = $("video"), V = DATA.video || {};
+  if (!V.totals) { box.innerHTML = '<div class="card muted">Még nincs kiértékelhető Ferzi-videó (a napi statisztika a posztolás utáni napon frissül).</div>'; return; }
+  const T = V.totals, t = (l, v, sub = "") => `<div class="card tile"><div class="lbl">${l}</div><div class="val">${v}</div><div class="sub">${sub}</div></div>`;
+  const tiles = [t("🎬 Videó kint", nf(T.videos)), t("👁 Megtekintés", nf(T.views)), t("❤️ Lájk", nf(T.likes)), t("💬 Komment", nf(T.comments)),
+    t("🔁 Megosztás", nf(T.shares)), t("🔖 Mentés", nf(T.saves)), t("📈 Aktivitási arány", pc(T.eng_rate, 1), "reakció / megtekintés"), t("👥 Követők", nf(T.followers), "ferzi_hu profil")].join("");
+  const plat = Object.entries(V.by_platform || {}).filter(([, b]) => b.videos).map(([p, b]) =>
+    `<tr><td>${PL[p] || p}</td><td class="num">${nf(b.views)}</td><td class="num">${nf(b.likes)}</td><td class="num">${nf(b.comments)}</td><td class="num">${nf(b.shares)}</td><td class="num">${b.followers != null ? nf(b.followers) : "–"}</td></tr>`).join("");
+  const grp = Object.entries(V.groups || {}).map(([g, m]) => Object.entries(m).map(([k, x]) =>
+    `<tr><td>${esc(g)}</td><td>${esc(k)}</td><td class="num">${x.n}</td><td class="num">${nf(x.avg)}</td></tr>`).join("")).join("");
+  const vids = (V.videos || []).map((v) => `<tr><td class="name">${esc(v.title)}</td><td>${esc(v.posted_local)}</td><td class="num">${nf(v.total.views)}</td>
+    <td class="num">${nf(v.total.likes)}</td><td class="num">${nf(v.total.comments)}</td><td class="num">${nf(v.total.shares + v.total.saves)}</td><td class="num">${pc(v.eng_rate, 1)}</td>
+    <td>${Object.entries(v.platforms || {}).map(([p, d]) => d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener">${PL[p] || p}</a>` : "").join(" · ")}</td></tr>`).join("");
+  box.innerHTML = `<div class="grid tiles">${tiles}</div>
+    <div class="grid" style="margin-top:12px">${(V.insights || []).map((x) => `<div class="card tip ${x.type}">${esc(x.text)}</div>`).join("")}</div>
+    <div class="card table-wrap" style="margin-top:12px"><h3>Videónként</h3><table><thead><tr><th>Videó</th><th>Kint</th><th class="num">👁</th><th class="num">❤️</th><th class="num">💬</th><th class="num">🔁+🔖</th><th class="num">Arány</th><th>Linkek</th></tr></thead><tbody>${vids}</tbody></table></div>
+    <div class="grid cards2" style="margin-top:12px"><div class="card table-wrap"><h3>Platformonként</h3><table><thead><tr><th>Platform</th><th class="num">👁</th><th class="num">❤️</th><th class="num">💬</th><th class="num">🔁</th><th class="num">Követő</th></tr></thead><tbody>${plat}</tbody></table></div>
+      <div class="card table-wrap"><h3>Merre módosítsunk? (átlag megtekintés csoportonként)</h3><table><thead><tr><th>Szempont</th><th>Érték</th><th class="num">Videó</th><th class="num">Átlag 👁</th></tr></thead><tbody>${grp}</tbody></table></div></div>`;
 }
 const pc = (x, d = 0) => x == null || isNaN(x) ? "–" : nf(x * 100, d) + "%";
 const wcharts = [];
@@ -160,7 +183,8 @@ function renderWeb() {
     const t = (l, v, sub = "") => `<div class="card tile"><div class="lbl">${l}</div><div class="val">${v}</div><div class="sub">${sub}</div></div>`;
     const tiles = [t("👀 Látogatás", nf(w.visits), `elmúlt ${w.days} nap`), t("🧾 Ajánlatkérés / rendelés", nf(w.orders), w.conv != null ? "konverzió " + pc(w.conv, 1) : ""),
       t("🏃 10 mp-en belül elment", pc(w.bounce), "visszafordulás"), t("📦 Modellt töltött fel", nf(w.leads), "kalkulátor"),
-      t("🎯 Ajánlatig jutott", nf(f.offer), w.visits ? pc(f.offer / w.visits) : ""), t("⏱ Medián idő", w.med_dur != null ? nf(w.med_dur) + " mp" : "–")].join("");
+      t("🎯 Ajánlatig jutott", nf(f.offer), w.visits ? pc(f.offer / w.visits) : ""), t("⏱ Medián idő", w.med_dur != null ? nf(w.med_dur) + " mp" : "–"),
+      t("📜 Görgetett 50%+", w.depth && w.visits ? pc(w.depth["50"] / w.visits) : "–", "a látogatók aránya"), t("📜 Végiggörgette (75%+)", w.depth && w.visits ? pc(w.depth["75"] / w.visits) : "–")].join("");
     const funnel = F.map((x, i) => `<div class="funnel-row ${x === worst && x.lost ? "worst" : ""}"><div>${esc(x.label)}</div><div class="bar"><span style="width:${Math.max(1, 100 * x.pct_all)}%"></span></div>
       <div style="text-align:right">${nf(x.n)} <span class="muted">(${pc(x.pct_all)})</span>${i && x.lost ? `<div class="drop">−${nf(x.lost)} · ${pc(1 - x.pct_prev)} kiesett</div>` : ""}</div></div>`).join("");
     return `<div class="muted" style="margin-bottom:8px">${esc(w.url || "")}</div><div class="grid tiles">${tiles}</div>
