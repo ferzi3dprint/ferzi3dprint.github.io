@@ -10,10 +10,11 @@
 /f-tt     /fidget.html?utm_source=tiktok&utm_medium=komment&utm_campaign=fidget    302
 /f-fb     /fidget.html?utm_source=facebook&utm_medium=komment&utm_campaign=fidget  302
 /f-yt     /fidget.html?utm_source=youtube&utm_medium=komment&utm_campaign=fidget   302
-/fidget-en /fidget-en.html 302
-/e-ig     /fidget-en.html?utm_source=instagram&utm_medium=comment&utm_campaign=fidget_en 302
-/e-tt     /fidget-en.html?utm_source=tiktok&utm_medium=comment&utm_campaign=fidget_en    302
-/e-fb     /fidget-en.html?utm_source=facebook&utm_medium=comment&utm_campaign=fidget_en  302
-/e-yt     /fidget-en.html?utm_source=youtube&utm_medium=comment&utm_campaign=fidget_en   302
+/en       /en/                                      200
+/e-ig     /en/fidget.html?utm_source=instagram&utm_medium=comment&utm_campaign=fidget_en 302
+/e-tt     /en/fidget.html?utm_source=tiktok&utm_medium=comment&utm_campaign=fidget_en    302
+/e-fb     /en/fidget.html?utm_source=facebook&utm_medium=comment&utm_campaign=fidget_en  302
+/e-yt     /en/fidget.html?utm_source=youtube&utm_medium=comment&utm_campaign=fidget_en   302
+/en/*     /en/404.html                              404
 /ar       /nyomtatas.html?utm_source=rovid&utm_medium=link 302
 /*        /404.html                                 404

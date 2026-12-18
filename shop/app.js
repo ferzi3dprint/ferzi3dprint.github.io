@@ -1,6 +1,7 @@
 /* Ferzi 3D – webshop szkriptek (keretrendszer nélkül) */
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const EN = document.documentElement.lang === "en", T = (hu, en) => (EN ? en : hu);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ---------- mérés (RENDSZER.md 10. fejezet): események a rendelésfogadó Apps Scripten át a Sheet „Események” fülére ----------
@@ -17,9 +18,9 @@
   track("page_view", document.referrer || "");
   { const q = new URLSearchParams(location.search), u = ["source", "medium", "campaign"].map((k) => q.get("utm_" + k) ? `${k}=${encodeURIComponent(q.get("utm_" + k))}` : "").filter(Boolean).join("&");
     if (u) track("source", u); }
-  const pageName = (location.pathname.split("/").pop() || "index.html").replace(".html", "") || "index";
+  const pageName = (EN ? "en_" : "") + ((location.pathname.split("/").pop() || "index.html").replace(".html", "") || "index");
   track("view_" + pageName);
-  const isSeo = /^(3d-nyomtatas-|nagy-meretu|karbonszalas|sla-gyanta|tobbszinu|alkatreszpotlas|prototipusgyartas|egyedi-3d|automatizalas-|utmutato)/.test(pageName);
+  const isSeo = /^(en_)?(3d-printing-|large-format|carbon-fibre|sla-resin|multicolour|replacement-parts|prototyping|custom-3d|automation-|guide-|3d-nyomtatas-|nagy-meretu|karbonszalas|sla-gyanta|tobbszinu|alkatreszpotlas|prototipusgyartas|egyedi-3d|automatizalas-|utmutato)/.test(pageName);
   { let maxp = 0; addEventListener("scroll", () => { const h = document.documentElement.scrollHeight - innerHeight; if (h <= 0) return;
       const p = Math.round(scrollY / h * 100); if (p > maxp) { maxp = p; [25, 50, 75, 100].forEach((m) => { if (p >= m) track("scroll_" + m); }); } }, { passive: true });
     let vis = 0; setInterval(() => { if (document.visibilityState !== "visible") return; vis++; if ([10, 30, 60, 180].includes(vis)) track("time_" + vis + "s"); }, 1000);
@@ -27,8 +28,8 @@
       ["amit", "galeria", "szolgaltatasok", "folyamat", "kapcsolat"].forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); }); }
     addEventListener("pagehide", () => track("leave", Math.round(performance.now() / 1000) + "s / " + maxp + "%"), { once: true });
     document.addEventListener("click", (e) => { const a = e.target.closest("a[href]"); if (!a) return; const h = a.getAttribute("href");
-      if (/nyomtatas\.html/.test(h)) { track(isSeo ? "seo_cta" : "cta_upload", pageName); }
-      else if (/ajanlat\.html|tervezes\.html/.test(h)) track(isSeo ? "seo_cta" : "cta_quote", pageName);
+      if (/(nyomtatas|print)\.html/.test(h)) { track(isSeo ? "seo_cta" : "cta_upload", pageName); }
+      else if (/(ajanlat|tervezes|quote|design)\.html/.test(h)) track(isSeo ? "seo_cta" : "cta_quote", pageName);
       if (/cults3d\.com/.test(h)) track("cults_click", pageName + (a.dataset.m ? ":" + a.dataset.m : ""), false);
       if (a.classList.contains("mat-go")) track("mat_go", a.closest(".mat")?.dataset.name || "", false); });
     $$("form").forEach((f) => f.addEventListener("focusin", () => track("form_start", f.getAttribute("name") || f.id || ""), { once: true }));
@@ -173,21 +174,21 @@
       e.preventDefault();
       const ok = $(".ok-msg", form), btn = form.querySelector("button[type=submit]");
       const say = (t) => { ok.hidden = false; ok.textContent = t; ok.scrollIntoView({ block: "nearest", behavior: "smooth" }); };
-      if (!ENDPOINT || /github\.io$/.test(location.hostname)) return say("Előnézet: itt az űrlap még nem küld. Élesben azonnal megérkezik hozzánk.");
-      btn.disabled = true; const label = btn.innerHTML; btn.textContent = "Küldés…";
+      if (!ENDPOINT || /github\.io$/.test(location.hostname)) return say(T("Előnézet: itt az űrlap még nem küld. Élesben azonnal megérkezik hozzánk.", "Preview: the form doesn't send here yet. On the live site it reaches us instantly."));
+      btn.disabled = true; const label = btn.innerHTML; btn.textContent = T("Küldés…", "Sending…");
       try {
         const fields = {}, fd = new FormData(form);
         for (const [k, v] of fd) if (!(v instanceof File)) fields[k] = v;
         form.querySelectorAll("input[type=checkbox]").forEach((c) => { fields[c.name] = c.checked; });
         const fi = form.querySelector("input[type=file]"), f = fi && fi.files[0];
-        if (f && f.size > 40 * 1048576) throw new Error("A fájl nagyobb 40 MB-nál – kérjük, tömörítsd, vagy írd meg, és küldünk feltöltő linket.");
+        if (f && f.size > 40 * 1048576) throw new Error(T("A fájl nagyobb 40 MB-nál – kérjük, tömörítsd, vagy írd meg, és küldünk feltöltő linket.", "The file is larger than 40 MB – please compress it, or tell us and we'll send you an upload link."));
         const payload = { form: form.getAttribute("name"), fields, meta: ($("#calc") || {})._meta || {}, page: location.pathname, session: SID,
           file: f ? { name: f.name, mime: f.type || "application/octet-stream", data: await b64(f) } : null };
         const r = await fetch(ENDPOINT, { method: "POST", body: JSON.stringify(payload) });
         const j = await r.json();
-        if (!j.ok) throw new Error(j.error === "email" ? "Kérjük, ellenőrizd az e-mail címet." : "");
-        track("form_send", form.getAttribute("name") || ""); form.reset(); say(`Köszönjük! Megkaptuk (azonosító: ${j.id}). Visszaigazolást küldtünk e-mailben, és hamarosan jelentkezünk.`);
-      } catch (err) { say(err.message || "Hoppá, nem sikerült elküldeni. Kérjük, próbáld újra, vagy írj nekünk e-mailt."); }
+        if (!j.ok) throw new Error(j.error === "email" ? T("Kérjük, ellenőrizd az e-mail címet.", "Please check your e-mail address.") : "");
+        track("form_send", form.getAttribute("name") || ""); form.reset(); say(T(`Köszönjük! Megkaptuk (azonosító: ${j.id}). Visszaigazolást küldtünk e-mailben, és hamarosan jelentkezünk.`, `Thank you! We've received it (ID: ${j.id}). We'll reply by e-mail shortly.`));
+      } catch (err) { say(err.message || T("Hoppá, nem sikerült elküldeni. Kérjük, próbáld újra, vagy írj nekünk e-mailt.", "Oops, sending failed. Please try again, or e-mail us.")); }
       btn.disabled = false; btn.innerHTML = label;
     });
   });
