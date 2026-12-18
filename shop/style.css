@@ -571,3 +571,4 @@ body[data-page="home"] .notice{position:fixed;left:0;right:0;top:0;margin-top:72
 #catalog .card[hidden]{display:none}
 @media (max-width:620px){#catalog.grid-p{grid-template-columns:1fr 1fr;gap:12px}#catalog .card .bd{padding:12px 12px 14px}#catalog .card h3{font-size:14px}#catalog .card .meta{font-size:12px;flex-wrap:wrap;gap:4px}#catalog .card .tags{top:8px;left:8px}#catalog .card .tags .tag{padding:5px 7px;font-size:10px}
 .cat-search select{padding:12px 10px}.cat-tools{top:64px}}
+.cat-more{text-align:center;margin:28px 0 0}

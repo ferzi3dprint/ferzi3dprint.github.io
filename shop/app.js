@@ -137,9 +137,10 @@
   // ---------- katalógus: kategória (ugrás), keresés, rendezés, lapozás ----------
   const grid = $("#catalog");
   if (grid) {
-    const cards = $$(".card", grid), chips = $$(".cat-chips .chip"), q = $("#q"), sort = $("#sort"), empty = $("#empty"), pager = $("#pager"), count = $("#count");
+    const cards = $$(".card", grid), chips = $$(".cat-chips .chip"), q = $("#q"), sort = $("#sort"), empty = $("#empty"), pager = $("#pager"), count = $("#count"), more = $("#more");
     const per = +grid.dataset.per || 12, P0 = new URLSearchParams(location.search);
-    let cat = P0.get("k") || "all", pg = Math.max(1, +P0.get("p") || 1);
+    const DEF = grid.dataset.default || "all";
+    let cat = P0.get("k") || DEF, pg = Math.max(1, +P0.get("p") || 1);
     if (P0.get("q")) q.value = P0.get("q");
     if (P0.get("s")) sort.value = P0.get("s");
     const fold = (x) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -153,18 +154,20 @@
       cards.forEach((c) => (c.hidden = true));
       hit.slice((pg - 1) * per, pg * per).forEach((c) => (c.hidden = false));
       empty.hidden = hit.length > 0;
+      if (more) more.hidden = cat !== DEF;
       chips.forEach((c) => { c.setAttribute("aria-pressed", c.dataset.cat === cat); if (c.dataset.cat === cat && c.parentNode.scrollWidth > c.parentNode.clientWidth) c.parentNode.scrollTo({ left: c.offsetLeft - 20, behavior: "smooth" }); });
       count.textContent = hit.length ? T(`${hit.length} modell` + (pages > 1 ? ` · ${pg}. oldal / ${pages}` : ""), `${hit.length} model${hit.length > 1 ? "s" : ""}` + (pages > 1 ? ` · page ${pg} of ${pages}` : "")) : "";
       pager.innerHTML = pages < 2 ? "" : `<button type="button" data-p="${pg - 1}" ${pg === 1 ? "disabled" : ""} aria-label="${T("Előző oldal", "Previous page")}">‹</button>` +
         Array.from({ length: pages }, (_, i) => `<button type="button" data-p="${i + 1}"${i + 1 === pg ? ' aria-current="page"' : ""}>${i + 1}</button>`).join("") +
         `<button type="button" data-p="${pg + 1}" ${pg === pages ? "disabled" : ""} aria-label="${T("Következő oldal", "Next page")}">›</button>`;
       const u = new URL(location);
-      [["k", cat === "all" ? "" : cat], ["q", q.value.trim()], ["s", key === "new" ? "" : key], ["p", pg > 1 ? pg : ""]].forEach(([k, v]) => (v ? u.searchParams.set(k, v) : u.searchParams.delete(k)));
+      [["k", cat === DEF ? "" : cat], ["q", q.value.trim()], ["s", key === "new" ? "" : key], ["p", pg > 1 ? pg : ""]].forEach(([k, v]) => (v ? u.searchParams.set(k, v) : u.searchParams.delete(k)));
       history.replaceState(null, "", u);
       if (scroll) $(".cat-tools").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
     };
     chips.forEach((c) => c.addEventListener("click", () => { cat = c.dataset.cat; pg = 1; apply(true); track("catalog_cat", cat, false); }));
-    let tq; q.addEventListener("input", () => { pg = 1; apply(); clearTimeout(tq); tq = setTimeout(() => q.value.trim() && track("catalog_search", q.value.trim(), false), 1200); });
+    if (more) more.addEventListener("click", () => { cat = "all"; pg = 1; apply(true); track("catalog_cat", "all", false); });
+    let tq; q.addEventListener("input", () => { pg = 1; if (q.value.trim() && cat === DEF) cat = "all"; apply(); clearTimeout(tq); tq = setTimeout(() => q.value.trim() && track("catalog_search", q.value.trim(), false), 1200); });
     sort.addEventListener("change", () => { pg = 1; apply(); });
     pager.addEventListener("click", (e) => { const b = e.target.closest("button[data-p]"); if (!b || b.disabled) return; pg = +b.dataset.p; apply(true); });
     apply();
