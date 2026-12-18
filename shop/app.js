@@ -29,6 +29,7 @@
     document.addEventListener("click", (e) => { const a = e.target.closest("a[href]"); if (!a) return; const h = a.getAttribute("href");
       if (/nyomtatas\.html/.test(h)) { track(isSeo ? "seo_cta" : "cta_upload", pageName); }
       else if (/ajanlat\.html|tervezes\.html/.test(h)) track(isSeo ? "seo_cta" : "cta_quote", pageName);
+      if (/cults3d\.com/.test(h)) track("cults_click", pageName + (a.dataset.m ? ":" + a.dataset.m : ""), false);
       if (a.classList.contains("mat-go")) track("mat_go", a.closest(".mat")?.dataset.name || "", false); });
     $$("form").forEach((f) => f.addEventListener("focusin", () => track("form_start", f.getAttribute("name") || f.id || ""), { once: true }));
     $$("#usef .chip").forEach((c) => c.addEventListener("click", () => track("mat_filter", c.dataset.u, false)));

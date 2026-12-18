@@ -548,3 +548,6 @@ body[data-page="home"] .notice{position:fixed;left:0;right:0;top:0;margin-top:72
 .svc .ic{transition:transform .45s var(--ease),background .3s,border-color .3s}
 .svc:hover .ic{transform:translateY(-3px) rotate(-6deg);background:rgba(200,255,80,.08);border-color:var(--lime)}
 @media (prefers-reduced-motion:reduce){.ph-ic svg *,.svc .ic svg *{stroke-dasharray:none;stroke-dashoffset:0;transition:none}.cat:hover .ph-ic svg{animation:none}}
+
+.mp-facts{display:grid!important;grid-template-columns:1fr 1fr!important}
+.mp-facts b{font-size:clamp(22px,4vw,30px)!important;white-space:nowrap}
