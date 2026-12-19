@@ -10,6 +10,10 @@
 /f-tt     /fidget.html?utm_source=tiktok&utm_medium=komment&utm_campaign=fidget    302
 /f-fb     /fidget.html?utm_source=facebook&utm_medium=komment&utm_campaign=fidget  302
 /f-yt     /fidget.html?utm_source=youtube&utm_medium=komment&utm_campaign=fidget   302
+/en-insta  /en/?utm_source=instagram&utm_medium=bio&utm_campaign=en 302
+/en-tiktok /en/?utm_source=tiktok&utm_medium=bio&utm_campaign=en    302
+/en-yt     /en/?utm_source=youtube&utm_medium=channel&utm_campaign=en 302
+/en-fb     /en/?utm_source=facebook&utm_medium=page&utm_campaign=en  302
 /en       /en/                                      200
 /e-ig     /en/fidget.html?utm_source=instagram&utm_medium=comment&utm_campaign=fidget_en 302
 /e-tt     /en/fidget.html?utm_source=tiktok&utm_medium=comment&utm_campaign=fidget_en    302
