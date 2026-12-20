@@ -181,6 +181,8 @@ function occurs(e, day) {
   const a = new Date(d0 + "T12:00"), b = new Date(day + "T12:00"), diff = Math.round((b - a) / 864e5);
   switch (e["Ismétlés"]) { case "naponta": return true; case "hetente": return diff % 7 === 0; case "havonta": return a.getDate() === b.getDate(); case "évente": return a.getDate() === b.getDate() && a.getMonth() === b.getMonth(); default: return false; }
 }
+const PRIO_RANK = (p) => ({ "magas": 0, "közepes": 1, "alacsony": 2 })[String(p || "").trim().toLowerCase()] ?? 3;
+const taskOrder = (a, b) => (PRIO_RANK(a["Prioritás"]) - PRIO_RANK(b["Prioritás"])) || (dOf(a["Határidő"]) || "9999").localeCompare(dOf(b["Határidő"]) || "9999");
 function eventsOn(day, bizId) { return (D["Naptár"] || []).filter((e) => occurs(e, day) && (!bizId || e["Vállalkozás"] === bizId)).sort((x, y) => (tOf(x["Idő"]) || "99").localeCompare(tOf(y["Idő"]) || "99")); }
 function money(month, bizId) {
   let inc = 0, exp = 0;
@@ -190,7 +192,7 @@ function money(month, bizId) {
 function fixedMonthly(bizId) { return (D["Ismétlődő"] || []).filter((r) => String(r["Aktív"]).toLowerCase() === "igen" && (!bizId || r["Vállalkozás"] === bizId))
   .reduce((s, r) => s + (r["Típus"] === "bevétel" ? -1 : 1) * huf(r) / (r["Gyakoriság"] === "éves" ? 12 : 1), 0); }
 function openTasks(bizId) { return (D["Feladatok"] || []).filter((t) => t["Állapot"] !== "kész" && (!bizId || t["Vállalkozás"] === bizId))
-  .sort((a, b) => (dOf(a["Határidő"]) || "9999").localeCompare(dOf(b["Határidő"]) || "9999")); }
+  .sort(taskOrder); }
 function dashList(b) {   // „Címke | https://…” soronként (vagy ; elválasztva); csak URL is jó
   return String((b && b["Dashboard"]) || "").split(/\n|;/).map((x) => x.trim()).filter(Boolean).map((x, i) => {
     const m = x.match(/^(.*?)\s*\|\s*(https?:\/\/\S+)$/); return m ? { label: m[1] || "Dashboard", url: m[2] } : { label: i ? "Dashboard " + (i + 1) : "Dashboard", url: x };
@@ -324,7 +326,7 @@ function vFeladatok(bizId) {
   const st = store.get("crm_tfilter") || "nyitott";
   let ts = (D["Feladatok"] || []).filter((t) => !bizId || t["Vállalkozás"] === bizId);
   ts = st === "mind" ? ts : st === "kész" ? ts.filter((t) => t["Állapot"] === "kész") : ts.filter((t) => t["Állapot"] !== "kész");
-  ts.sort((a, b) => (dOf(a["Határidő"]) || "9999").localeCompare(dOf(b["Határidő"]) || "9999"));
+  ts.sort(taskOrder);   // prioritás szerint, azon belül a legközelebbi határidő elöl (Csongor, 2026-12-20)
   return `${bizId ? "" : `<div class="row"><h1>Feladatok</h1><span class="sp"></span><button class="btn pri" data-new="Feladatok">＋ Feladat</button></div>`}
   <div class="row" style="margin:10px 0">${["nyitott", "kész", "mind"].map((s) => `<button class="btn sm ${st === s ? "pri" : ""}" data-tf="${s}">${s}</button>`).join("")}${bizId ? `<span class="sp"></span><button class="btn sm pri" data-new="Feladatok|${esc(bizId)}">＋ Feladat</button>` : ""}</div>
   <div class="card">${taskList(ts, !bizId)}</div>`;
