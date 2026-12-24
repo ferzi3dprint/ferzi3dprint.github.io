@@ -153,7 +153,7 @@ function renderVideo() {
   if (!V.totals) { box.innerHTML = '<div class="card muted">Még nincs kiértékelhető Ferzi-videó (a napi statisztika a posztolás utáni napon frissül).</div>'; return; }
   const T = V.totals, t = (l, v, sub = "") => `<div class="card tile"><div class="lbl">${l}</div><div class="val">${v}</div><div class="sub">${sub}</div></div>`;
   const tiles = [t("🎬 Videó kint", nf(T.videos)), t("👁 Megtekintés", nf(T.views)), t("❤️ Lájk", nf(T.likes)), t("💬 Komment", nf(T.comments)),
-    t("🔁 Megosztás", nf(T.shares)), t("🔖 Mentés", nf(T.saves)), t("📈 Aktivitási arány", pc(T.eng_rate, 1), "reakció / megtekintés"), t("👥 Követők", nf(T.followers), "ferzi_hu profil")].join("");
+    t("🔁 Megosztás", nf(T.shares)), t("🔖 Mentés", nf(T.saves)), t("📈 Aktivitási arány", pc(T.eng_rate, 1), "reakció / megtekintés"), t("👥 Követők", nf(T.followers), "magyar + angol profil")].join("");
   const plat = Object.entries(V.by_platform || {}).filter(([, b]) => b.videos).map(([p, b]) =>
     `<tr><td>${PL[p] || p}</td><td class="num">${nf(b.views)}</td><td class="num">${nf(b.likes)}</td><td class="num">${nf(b.comments)}</td><td class="num">${nf(b.shares)}</td><td class="num">${b.followers != null ? nf(b.followers) : "–"}</td></tr>`).join("");
   const grp = Object.entries(V.groups || {}).map(([g, m]) => Object.entries(m).map(([k, x]) =>
@@ -161,7 +161,10 @@ function renderVideo() {
   const vids = (V.videos || []).map((v) => `<tr><td class="name">${esc(v.title)}</td><td>${esc(v.posted_local)}</td><td class="num">${nf(v.total.views)}</td>
     <td class="num">${nf(v.total.likes)}</td><td class="num">${nf(v.total.comments)}</td><td class="num">${nf(v.total.shares + v.total.saves)}</td><td class="num">${pc(v.eng_rate, 1)}</td>
     <td>${Object.entries(v.platforms || {}).map(([p, d]) => d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener">${PL[p] || p}</a>` : "").join(" · ")}</td></tr>`).join("");
+  const lang = Object.entries(V.by_lang || {}).map(([l, b]) =>
+    `<tr><td>${l === "EN" ? "🇬🇧 Angol (Ferzi_eng)" : "🇭🇺 Magyar (ferzi_hu)"}</td><td class="num">${nf(b.videos)}</td><td class="num">${nf(b.views)}</td><td class="num">${nf(b.likes)}</td><td class="num">${nf(b.comments)}</td><td class="num">${nf(b.followers)}</td></tr>`).join("");
   box.innerHTML = `<div class="grid tiles">${tiles}</div>
+    ${lang ? `<div class="card table-wrap" style="margin-top:12px"><h3>Nyelvenként</h3><table><thead><tr><th>Csatorna</th><th class="num">Videó</th><th class="num">👁</th><th class="num">❤️</th><th class="num">💬</th><th class="num">Követő</th></tr></thead><tbody>${lang}</tbody></table></div>` : ""}
     <div class="grid" style="margin-top:12px">${(V.insights || []).map((x) => `<div class="card tip ${x.type}">${esc(x.text)}</div>`).join("")}</div>
     <div class="card table-wrap" style="margin-top:12px"><h3>Videónként</h3><table><thead><tr><th>Videó</th><th>Kint</th><th class="num">👁</th><th class="num">❤️</th><th class="num">💬</th><th class="num">🔁+🔖</th><th class="num">Arány</th><th>Linkek</th></tr></thead><tbody>${vids}</tbody></table></div>
     <div class="grid cards2" style="margin-top:12px"><div class="card table-wrap"><h3>Platformonként</h3><table><thead><tr><th>Platform</th><th class="num">👁</th><th class="num">❤️</th><th class="num">💬</th><th class="num">🔁</th><th class="num">Követő</th></tr></thead><tbody>${plat}</tbody></table></div>
